@@ -1,0 +1,342 @@
+{
+    "北京市": {
+        "region": "华北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "天津市": {
+        "region": "华北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "河北省": {
+        "region": "华北地区",
+        "url": "https://jtt.hebei.gov.cn/jtyst/jtzx/sjdt/",
+        "list_item_selector": ".zc_p_listNr ul li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span.date",
+        "content_selector": "#BodyLabel",
+        "encoding": "utf-8"
+    },
+    "山西省": {
+        "region": "华北地区",
+        "url": "https://jtyst.shanxi.gov.cn/jtzx/gzdt1/",
+        "list_item_selector": ".list ul li",
+        "title_selector": "h4 a",
+        "link_selector": "h4 a",
+        "date_selector": "h4 span",
+        "content_selector": "#UCAP-CONTENT",
+        "encoding": "utf-8"
+    },
+    "内蒙古自治区": {
+        "region": "华北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "辽宁省": {
+        "region": "东北地区",
+        "url": "https://jtt.ln.gov.cn/jtt/fw/lnjtxw/index.shtml",
+        "list_item_selector": "ul.cont li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span.datatime",
+        "content_selector": ".news-text .TRS_Editor",
+        "encoding": "utf-8"
+    },
+    "吉林省": {
+        "region": "东北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "黑龙江省": {
+        "region": "东北地区",
+        "url": "https://jt.hlj.gov.cn/jt/c105081/list.shtml",
+        "list_item_selector": "ul.listul li",
+        "title_selector": "a p",
+        "link_selector": "a",
+        "date_selector": "span.date",
+        "content_selector": "#zoomcon",
+        "encoding": "utf-8"
+    },
+    "上海市": {
+        "region": "华东地区",
+        "url": "https://jtw.sh.gov.cn/xydt/",
+        "list_item_selector": "ul.uli14 li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span.date",
+        "content_selector": ".Article_content",
+        "encoding": "utf-8"
+    },
+    "江苏省": {
+        "region": "华东地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "浙江省": {
+        "region": "华东地区",
+        "url": "https://jtyst.zj.gov.cn/col/col1229304975/index.html",
+        "list_item_selector": ".info-list-ul li",
+        "title_selector": ".list-title",
+        "link_selector": "a.bt_link",
+        "date_selector": ".news-time",
+        "content_selector": "#zoom",
+        "encoding": "utf-8"
+    },
+    "安徽省": {
+        "region": "华东地区",
+        "url": "https://jtt.ah.gov.cn/xwdt/zwdt/index.html",
+        "list_item_selector": "ul.doc_list li",
+        "title_selector": "a.left span",
+        "link_selector": "a.left",
+        "date_selector": "span.right.date",
+        "content_selector": "#zoom",
+        "encoding": "utf-8"
+    },
+    "福建省": {
+        "region": "华东地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "江西省": {
+        "region": "华东地区",
+        "url": "https://jt.jiangxi.gov.cn/jxsjtyst/jcdt/index.html",
+        "list_item_selector": "li.newlist_li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span[style*='float: right']",
+        "content_selector": "#div_content",
+        "encoding": "utf-8"
+    },
+    "山东省": {
+        "region": "华东地区",
+        "url": "https://jtt.shandong.gov.cn/col/col12459/index.html",
+        "list_item_selector": ".default_pgContainer li.list_new",
+        "title_selector": "a.list_text",
+        "link_selector": "a.list_text",
+        "date_selector": "div.list_time",
+        "content_selector": "div.atr_con",
+        "encoding": "utf-8"
+    },
+    "台湾省": {
+        "region": "华东地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "河南省": {
+        "region": "华中地区",
+        "url": "https://jtyst.henan.gov.cn/xw/sxdt/",
+        "list_item_selector": "li.cl",
+        "title_selector": "a.fl",
+        "link_selector": "a.fl",
+        "date_selector": "span.fr",
+        "content_selector": "div.content",
+        "encoding": "utf-8"
+    },
+    "湖北省": {
+        "region": "华中地区",
+        "url": "待补充",
+        "list_item_selector": "ul.list-b li",
+        "title_selector": "h4",
+        "link_selector": "a",
+        "date_selector": "p span:first-child",
+        "content_selector": ".view",
+        "encoding": "utf-8"
+    },
+    "湖南省": {
+        "region": "华中地区",
+        "url": "https://jtt.hunan.gov.cn/jtt/xxgk/gzdt/szdt1/index.html",
+        "list_item_selector": "ul.news-list li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span",
+        "content_selector": "#j-show-body",
+        "encoding": "utf-8"
+    },
+    "广东省": {
+        "region": "华南地区",
+        "url": "https://td.gd.gov.cn/dtxw_n/gdjrxw/index.html",
+        "list_item_selector": "ul.newList2 li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span.date",
+        "content_selector": "div.article",
+        "encoding": "utf-8"
+    },
+    "广西壮族自治区": {
+        "region": "华南地区",
+        "url": "http://jtt.gxzf.gov.cn/xwdt/jtxw/",
+        "list_item_selector": "ul.more-list li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span",
+        "content_selector": ".trs_editor_view",
+        "encoding": "utf-8"
+    },
+    "海南省": {
+        "region": "华南地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "香港特别行政区": {
+        "region": "华南地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "澳门特别行政区": {
+        "region": "华南地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "重庆市": {
+        "region": "西南地区",
+        "url": "https://jtj.cq.gov.cn/sy_240/bmdt/",
+        "list_item_selector": "ul.gl-list li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span",
+        "content_selector": ".zwxl-article-con .trs_editor_view",
+        "encoding": "utf-8"
+    },
+    "四川省": {
+        "region": "西南地区",
+        "url": "https://jtt.sc.gov.cn/jtt/c101586/list.shtml",
+        "list_item_selector": "ul.innerList li",
+        "title_selector": "a",
+        "link_selector": "a",
+        "date_selector": "span.fr",
+        "content_selector": "#content",
+        "encoding": "utf-8"
+    },
+    "贵州省": {
+        "region": "西南地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "云南省": {
+        "region": "西南地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "西藏自治区": {
+        "region": "西南地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "陕西省": {
+        "region": "西北地区",
+        "url": "https://jtyst.shaanxi.gov.cn/sy/bmdt/",
+        "list_item_selector": "ul.list li.list-item",
+        "title_selector": "div.text",
+        "link_selector": "a.clearfix",
+        "date_selector": "div.time",
+        "content_selector": ".view",
+        "encoding": "utf-8"
+    },
+    "甘肃省": {
+        "region": "西北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "青海省": {
+        "region": "西北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "宁夏回族自治区": {
+        "region": "西北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    },
+    "新疆维吾尔自治区": {
+        "region": "西北地区",
+        "url": "待补充",
+        "list_item_selector": "待补充",
+        "title_selector": "待补充",
+        "link_selector": "待补充",
+        "date_selector": "待补充",
+        "content_selector": "待补充",
+        "encoding": "utf-8"
+    }
+}
