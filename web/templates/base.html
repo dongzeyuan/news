@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>情报站 · {% block title %}{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+        }
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* 左侧导航栏 - 窄图标栏 */
+        .sidebar {
+            width: 64px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 24px 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.02);
+            text-align: center;
+        }
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar-nav li {
+            margin: 12px 0;
+        }
+        .sidebar-nav a {
+            display: block;
+            padding: 10px;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #334155;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+        .sidebar-nav a:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .sidebar-nav a.active {
+            background: #3b82f6;
+            color: white;
+        }
+        /* 右侧主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: calc(100% - 64px);
+            overflow-x: auto;
+        }
+        {% block extra_css %}{% endblock %}
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app-container">
+    <div class="sidebar">
+        <ul class="sidebar-nav">
+            <li><a href="/" title="情报员" class="{% if request.path == '/' %}active{% endif %}">🕵️‍♀️</a></li>
+            <li><a href="/topics" title="文印员" class="{% if request.path == '/topics' %}active{% endif %}">🧑‍💼</a></li>
+            <li><a href="/todo" title="提醒员" class="{% if request.path == '/todo' %}active{% endif %}">🧑‍⚖️</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

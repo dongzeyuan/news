@@ -81,6 +81,15 @@ def init_database(db_path):
         )
     ''')
 
+    conn.execute('''
+    CREATE TABLE IF NOT EXISTS todos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        content TEXT NOT NULL,
+        status INTEGER DEFAULT 0,  -- 0: 待办, 1: 已办
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
     conn.commit()
     conn.close()
     logging.info(f"数据库初始化完成: {db_path}")
