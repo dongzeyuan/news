@@ -12,11 +12,17 @@ sys.path.insert(0, BASE_DIR)
 
 from scripts.fetcher import ProvinceFetcher
 
-# ========== 配置区域 ==========
+# ========== 加载配置 ==========
 CONFIG_PATH = os.path.join(BASE_DIR, 'config', 'provinces.json')
-DB_PATH = os.path.join(BASE_DIR, 'data', 'news.db')
-LOG_FILE = os.path.join(BASE_DIR, 'fetcher.log')
-MAX_WORKERS = 30  # 并发数，可根据需要调整
+FETCHER_CONFIG_PATH = os.path.join(BASE_DIR, 'config', 'fetcher_config.json')
+
+# 加载 fetcher 配置
+with open(FETCHER_CONFIG_PATH, 'r', encoding='utf-8') as f:
+    fetcher_cfg = json.load(f)
+
+DB_PATH = os.path.join(BASE_DIR, fetcher_cfg['database']['path'])
+LOG_FILE = os.path.join(BASE_DIR, fetcher_cfg['logging']['file'])
+MAX_WORKERS = fetcher_cfg['fetch']['max_workers']
 # =============================
 
 def setup_logging():

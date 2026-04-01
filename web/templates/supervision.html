@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>督办提醒</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="/static/index.css">
+    <style>
+        .supervision-container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        .section-title { font-size: 1.5rem; font-weight: 600; margin: 20px 0 15px; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+        .card { border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th, .data-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border-light); }
+        .data-table th { background: var(--bg-sub); font-weight: 600; color: var(--text-sub); }
+        .data-table tr:hover { background: var(--bg-card); }
+        .btn-group { display: flex; gap: 8px; }
+        .status-pending { color: orange; }
+        .status-reminded { color: green; }
+        .status-completed { color: blue; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 10px 20px; border: none; background: var(--bg-sub); cursor: pointer; border-radius: 4px; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid var(--border-light); border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="supervision-container">
+        <div class="card">
+            <div class="card-content">
+                <h2 class="title-text"><i class="material-icons left-icon">assignment</i>督办提醒管理</h2>
+
+                <!-- 标签页切换 -->
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="showTab('items')">督办事项清单</button>
+                    <button class="tab-btn" onclick="showTab('departments')">科室微信映射</button>
+                    <button class="tab-btn" onclick="showTab('logs')">发送日志</button>
+                    <button class="tab-btn" onclick="showTab('config')">系统配置</button>
+                </div>
+
+                <!-- 督办事项清单（扁平化单表） -->
+                <div id="tab-items" class="tab-content">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px; gap: 10px;">
+                        <button class="btn green darken-1" onclick="openAssignModal()">
+                            <i class="material-icons left">add</i>添加事项
+                        </button>
+                        <button class="btn orange darken-1" onclick="triggerSendNow()">
+                            <i class="material-icons left">send</i>立即发送今日提醒
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>事项编号</th>
+                                <th>事项名称</th>
+                                <th>承办科室</th>
+                                <th>截止日期</th>
+                                <th>状态</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignList"></tbody>
+                    </table>
+                </div>
+
+                <!-- 科室微信映射 -->
+                <div id="tab-departments" class="tab-content" style="display: none;">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+                        <button class="btn green darken-1" onclick="openDeptModal()">
+                            <i class="material-icons left">add</i>添加科室
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>科室名称</th>
+                                <th>微信名称</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deptList"></tbody>
+                    </table>
+                </div>
+
+                <!-- 发送日志 -->
+                <div id="tab-logs" class="tab-content" style="display: none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>发送时间</th>
+                                <th>事项编号</th>
+                                <th>事项名称</th>
+                                <th>科室</th>
+                                <th>截止日期</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logList"></tbody>
+                    </table>
+                </div>
+
+                <!-- 系统配置 -->
+                <div id="tab-config" class="tab-content" style="display: none;">
+                    <div class="form-group">
+                        <label>选择配置文件</label>
+                        <select id="configFileSelect" onchange="loadConfigFile()">
+                            <option value="">请选择...</option>
+                            <option value="app_config.json">应用配置 (app_config.json)</option>
+                            <option value="wechat_config.json">微信配置 (wechat_config.json)</option>
+                            <option value="fetcher_config.json">抓取配置 (fetcher_config.json)</option>
+                            <option value="provinces.json">省份配置 (provinces.json)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>配置内容 (JSON)</label>
+                        <textarea id="configContent" style="width: 100%; height: 400px; font-family: monospace; padding: 10px; border: 1px solid var(--border-light); border-radius: 4px;"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn green darken-1" onclick="saveConfigFile()">保存配置</button>
+                        <button class="btn blue darken-1" onclick="loadConfigFile()">重新加载</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑分配弹窗 -->
+    <div id="assignModal" class="modal">
+        <div class="modal-content">
+            <h4 id="assignModalTitle">添加督办事项</h4>
+            <div class="input-field">
+                <input id="assignTaskCode" type="text" placeholder="事项编号（如 T001）">
+            </div>
+            <div class="input-field">
+                <input id="assignTaskName" type="text" placeholder="事项名称">
+            </div>
+            <div class="input-field">
+                <input id="assignDeptName" type="text" placeholder="承办科室（如 综合科）">
+            </div>
+            <div class="input-field">
+                <input id="assignDueDate" type="date" placeholder="截止日期">
+            </div>
+            <div class="input-field">
+                <input id="assignRemark" type="text" placeholder="备注（可选）">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveAssign()">保存</a>
+        </div>
+    </div>
+
+    <!-- 添加/编辑科室弹窗 -->
+    <div id="deptModal" class="modal">
+        <div class="modal-content">
+            <h4 id="deptModalTitle">添加科室</h4>
+            <div class="input-field">
+                <input id="deptName" type="text" placeholder="科室名称（如 综合科）">
+            </div>
+            <div class="input-field">
+                <input id="deptWechat" type="text" placeholder="微信名称（如 张三（综合科））">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveDept()">保存</a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script>
+        let assignsData = [];
+        let deptsData = [];
+        let editingAssignId = null;
+        let editingDeptId = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAssigns();
+            loadDepts();
+            loadLogs();
+            // 设置默认日期为今天
+            document.getElementById('assignDueDate').valueAsDate = new Date();
+        });
+
+        // 标签页切换
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ========== 分配管理（扁平化单表）==========
+        async function loadAssigns() {
+            const res = await fetch('/api/supervision/assignments');
+            assignsData = await res.json();
+            renderAssigns();
+        }
+
+        function renderAssigns() {
+            const tbody = document.getElementById('assignList');
+            if (assignsData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-light);">暂无数据</td></tr>';
+                return;
+            }
+            const statusMap = {'pending': '待办', 'reminded': '已提醒', 'completed': '已完成'};
+            const statusClass = {'pending': 'status-pending', 'reminded': 'status-reminded', 'completed': 'status-completed'};
+
+            tbody.innerHTML = assignsData.map(a => `
+                <tr>
+                    <td>${a.task_code}</td>
+                    <td>${a.task_name}</td>
+                    <td>${a.dept_name}</td>
+                    <td>${a.due_date}</td>
+                    <td class="${statusClass[a.status] || ''}">${statusMap[a.status] || a.status}</td>
+                    <td>${a.remark || '-'}</td>
+                    <td>
+                        <div class="btn-group">
+                            <i class="material-icons blue-text" title="编辑" onclick="editAssign(${a.id})">edit</i>
+                            <i class="material-icons red-text" title="删除" onclick="deleteAssign(${a.id})">delete</i>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAssignModal() {
+            editingAssignId = null;
+            document.getElementById('assignModalTitle').innerText = '添加督办事项';
+            document.getElementById('assignTaskCode').value = '';
+            document.getElementById('assignTaskName').value = '';
+            document.getElementById('assignDeptName').value = '';
+            document.getElementById('assignDueDate').valueAsDate = new Date();
+            document.getElementById('assignRemark').value = '';
+            M.Modal.getInstance(document.getElementById('assignModal')).open();
+        }
+
+        function editAssign(id) {
+            const a = assignsData.find(x => x.id === id);
+            if (!a) return;
+            editingAssignId = id;
+            document.getElementById('assignModalTitle').innerText = '编辑督办事项';
+            document.getElementById('assignTaskCode').value = a.task_code;
+            document.getElementById('assignTaskName').value = a.task_name;
+            document.getElementById('assignDeptName').value = a.dept_name;
+            document.getElementById('assignDueDate').value = a.due_date;
+            document.getElementById('assignRemark').value = a.remark || '';
+            M.Modal.getInstance(document.getElementById('assignModal')).open();
+        }
+
+        async function saveAssign() {
+            const task_code = document.getElementById('assignTaskCode').value.trim();
+            const task_name = document.getElementById('assignTaskName').value.trim();
+            const dept_name = document.getElementById('assignDeptName').value.trim();
+            const due_date = document.getElementById('assignDueDate').value;
+            const remark = document.getElementById('assignRemark').value.trim();
+
+            if (!task_code || !task_name || !dept_name || !due_date) {
+                M.toast({html: '请填写事项编号、名称、科室和截止日期', classes: 'rounded red'});
+                return;
+            }
+
+            if (editingAssignId) {
+                await fetch('/api/supervision/assignments/' + editingAssignId, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({due_date, remark})
+                });
+            } else {
+                await fetch('/api/supervision/assignments', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({task_code, task_name, dept_name, due_date, remark})
+                });
+            }
+
+            M.Modal.getInstance(document.getElementById('assignModal')).close();
+            loadAssigns();
+        }
+
+        async function deleteAssign(id) {
+            if (!confirm('确定要删除此事项吗？')) return;
+            await fetch('/api/supervision/assignments/' + id, {method: 'DELETE'});
+            loadAssigns();
+        }
+
+        async function triggerSendNow() {
+            if (!confirm('确定要立即发送今日提醒吗？')) return;
+            const res = await fetch('/api/supervision/send-now', {method: 'POST'});
+            const data = await res.json();
+            M.toast({html: data.message || '发送已启动', classes: 'rounded'});
+            setTimeout(loadAssigns, 3000);
+        }
+
+        // ========== 科室管理 ==========
+        async function loadDepts() {
+            const res = await fetch('/api/supervision/departments');
+            deptsData = await res.json();
+            renderDepts();
+        }
+
+        function renderDepts() {
+            const tbody = document.getElementById('deptList');
+            if (deptsData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-light);">暂无数据</td></tr>';
+                return;
+            }
+            tbody.innerHTML = deptsData.map(d => `
+                <tr>
+                    <td>${d.dept_name}</td>
+                    <td>${d.wechat_name}</td>
+                    <td>
+                        <div class="btn-group">
+                            <i class="material-icons blue-text" title="编辑" onclick="editDept(${d.id})">edit</i>
+                            <i class="material-icons red-text" title="删除" onclick="deleteDept(${d.id})">delete</i>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openDeptModal() {
+            editingDeptId = null;
+            document.getElementById('deptModalTitle').innerText = '添加科室';
+            document.getElementById('deptName').value = '';
+            document.getElementById('deptWechat').value = '';
+            M.Modal.getInstance(document.getElementById('deptModal')).open();
+        }
+
+        function editDept(id) {
+            const d = deptsData.find(x => x.id === id);
+            if (!d) return;
+            editingDeptId = id;
+            document.getElementById('deptModalTitle').innerText = '编辑科室';
+            document.getElementById('deptName').value = d.dept_name;
+            document.getElementById('deptWechat').value = d.wechat_name;
+            M.Modal.getInstance(document.getElementById('deptModal')).open();
+        }
+
+        async function saveDept() {
+            const dept_name = document.getElementById('deptName').value.trim();
+            const wechat_name = document.getElementById('deptWechat').value.trim();
+
+            if (!dept_name || !wechat_name) {
+                M.toast({html: '请填写所有字段', classes: 'rounded red'});
+                return;
+            }
+
+            if (editingDeptId) {
+                await fetch('/api/supervision/departments/' + editingDeptId, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({dept_name, wechat_name})
+                });
+            } else {
+                await fetch('/api/supervision/departments', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({dept_name, wechat_name})
+                });
+            }
+
+            M.Modal.getInstance(document.getElementById('deptModal')).close();
+            loadDepts();
+        }
+
+        async function deleteDept(id) {
+            if (!confirm('确定要删除此科室吗？')) return;
+            await fetch('/api/supervision/departments/' + id, {method: 'DELETE'});
+            loadDepts();
+        }
+
+        // ========== 日志 ==========
+        async function loadLogs() {
+            const res = await fetch('/api/supervision/logs');
+            const logs = await res.json();
+            const tbody = document.getElementById('logList');
+            if (logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-light);">暂无数据</td></tr>';
+                return;
+            }
+            tbody.innerHTML = logs.map(l => `
+                <tr>
+                    <td>${l.send_time}</td>
+                    <td>${l.task_code}</td>
+                    <td>${l.task_name}</td>
+                    <td>${l.dept_name}</td>
+                    <td>${l.due_date}</td>
+                    <td>${l.remark || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== 配置管理 ==========
+        async function loadConfigFile() {
+            const filename = document.getElementById('configFileSelect').value;
+            if (!filename) return;
+            const res = await fetch('/api/config/' + filename);
+            const data = await res.json();
+            document.getElementById('configContent').value = JSON.stringify(data, null, 4);
+        }
+
+        async function saveConfigFile() {
+            const filename = document.getElementById('configFileSelect').value;
+            const content = document.getElementById('configContent').value;
+            if (!filename) {
+                M.toast({html: '请选择配置文件', classes: 'rounded red'});
+                return;
+            }
+            try {
+                JSON.parse(content);
+            } catch (e) {
+                M.toast({html: 'JSON格式不正确', classes: 'rounded red'});
+                return;
+            }
+            await fetch('/api/config/' + filename, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: content
+            });
+            M.toast({html: '保存成功', classes: 'rounded'});
+        }
+
+        // 初始化 Modal
+        document.querySelectorAll('.modal').forEach(el => M.Modal.init(el));
+    </script>
+</body>
+</html>

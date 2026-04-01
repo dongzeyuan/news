@@ -3,113 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>53°</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23216e39' d='M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2H7zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z'/%3E%3C/svg%3E">
+    <title>53°Lab</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #3f51b5;
-            --bg-body: #f4f7fa;
-            --text-main: #1e293b;
-            --text-sub: #64748b;
-            --border: #e2e8f0;
-            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            /* GitHub 绿色系 */
-            --gh-lvl-0: #ebedf0;
-            --gh-lvl-1: #9be9a8;
-            --gh-lvl-2: #40c463;
-            --gh-lvl-3: #30a14e;
-            --gh-lvl-4: #216e39;
-        }
-
-        body { background-color: var(--bg-body); font-family: 'Inter', 'PingFang SC', sans-serif; color: var(--text-main); }
-        .top-bar { height: 4px; background: linear-gradient(90deg, var(--primary), #009688); width: 100%; position: fixed; top: 0; z-index: 1000; }
-        .main-container { width: 94%; max-width: 1400px; margin: 40px auto; }
-
-        /* 等高布局 */
-        .equal-height-row { display: flex; flex-wrap: wrap; }
-        .equal-height-col { display: flex; flex-direction: column; }
-        .equal-height-col .card { display: flex; flex-direction: column; }
-        .equal-height-col .card.auto-height { flex-grow: 1; }
-        .equal-height-col .card.fixed-height { flex-grow: 0; height: 195px; max-height: 195px; box-sizing: border-box; }
-        .card-content { flex-grow: 1; position: relative; padding: 20px !important; }
-
-        .card { border-radius: 16px !important; box-shadow: var(--card-shadow) !important; border: 1px solid var(--border) !important; margin-bottom: 20px; }
-
-        /* 第一行列卡片间距调整 */
-        .equal-height-row > .col.s12:first-child .card:last-child { margin-bottom: 0; }
-        .equal-height-row > .col.s12:last-child .card { margin-bottom: 0; }
-        
-        /* 标题行布局优化 */
-        .card-header-flex { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-        .card-header-flex .title-text { font-weight: 600 !important; font-size: 1.1rem !important; display: flex; align-items: center; color: var(--text-main); margin: 0; }
-        .card-header-flex i.left-icon { margin-right: 10px; color: #30a14e; font-size: 22px; }
-
-        /* --- 交互式新增组件 (向左展开) --- */
-        .expandable-input-group { display: flex; align-items: center; }
-        .expandable-input-wrapper {
-            width: 0; opacity: 0; overflow: hidden;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; align-items: center;
-        }
-        .expandable-input-group.active .expandable-input-wrapper { width: 180px; opacity: 1; margin-right: 8px; }
-        .expandable-input-wrapper input {
-            height: 30px !important; margin: 0 !important; font-size: 0.8rem !important;
-            padding: 0 10px !important; border: 1px solid var(--border) !important; border-radius: 6px !important; background: #fff !important;
-        }
-        .action-btn-circle {
-            width: 28px; height: 28px; min-width: 28px; border-radius: 50%;
-            background: #9be9a8; color: #216e39;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: 0.3s;
-        }
-        .action-btn-circle:hover { background: #40c463; color: #fff; }
-        .expandable-input-group.active .action-btn-circle { background: #30a14e; color: #fff; }
-        .action-btn-circle i { font-size: 18px; }
-
-        /* --- 列表与编辑按钮 --- */
-        .list-container { max-height: 200px; overflow-y: auto; }
-        .list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
-        .list-item:last-child { border-bottom: none; }
-        .list-item:hover { background: #fcfcfd; }
-        .list-item .text { font-size: 0.9rem; flex-grow: 1; }
-        .list-btns { display: flex; gap: 8px; margin-left: 10px; }
-        .list-btns i { cursor: pointer; font-size: 18px; opacity: 0.4; transition: 0.2s; }
-        .list-btns i:hover { opacity: 1; }
-
-        /* --- GitHub 风格热力图 --- */
-        .heatmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13px, 1fr)); gap: 3px; }
-        .heat-box { aspect-ratio: 1; border-radius: 2px; background: var(--gh-lvl-0); }
-        .heat-box.lvl-1 { background: var(--gh-lvl-1); }
-        .heat-box.lvl-2 { background: var(--gh-lvl-2); }
-        .heat-box.lvl-3 { background: var(--gh-lvl-3); }
-        .heat-box.lvl-4 { background: var(--gh-lvl-4); }
-
-        /* --- 指令区域 --- */
-        .prompt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .prompt-chip {
-            background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
-            cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .prompt-chip:hover { border-color: var(--primary); background: #f0f2f9; }
-
-        /* 标签页 */
-        .p-tab { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; font-size: 0.85rem; background: #fff; margin-right: 8px; transition: 0.3s; }
-        .p-tab.active { background: var(--primary); color: #fff; }
-
-        /* 刷新按钮动画 */
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-        /* 弹窗样式 */
-        .modal { width: 60%; max-width: 700px; }
-        .modal-content { padding: 20px; }
-        .modal-content h4 { margin-bottom: 20px; font-size: 1.2rem; }
-        .modal-content textarea { min-height: 250px !important; }
-        .modal-footer { padding: 0 20px 15px; }
-    </style>
+    <link rel="stylesheet" href="/static/index.css">
 </head>
 <body>
 
@@ -121,17 +20,21 @@
             <div class="card fixed-height">
                 <div class="card-content">
                     <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">analytics</i>监控指标</h2>
+                        <h2 class="title-text"><i class="material-icons left-icon">folder_special</i>信息助手</h2>
+                        <div class="expandable-input-group" id="topicInputGroup">
+                            <div class="action-btn-circle" onclick="openExportModal()" title="导出Word">
+                                <i class="material-icons">file_download</i>
+                            </div>
+                        </div>
                     </div>
-                    <div class="heatmap-grid" id="heatmapGrid"></div>
-                    <p style="font-size: 11px; color: var(--text-sub); margin-top: 12px;">GitHub 风格情报活跃度统计（最近 112 天）</p>
+                    <div class="prompt-grid" id="topicList" style="max-height: 165px;"></div>
                 </div>
             </div>
 
             <div class="card fixed-height">
                 <div class="card-content">
                     <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">auto_awesome</i>助手指令</h2>
+                        <h2 class="title-text"><i class="material-icons left-icon">auto_awesome</i>指令集锦</h2>
                         <div class="expandable-input-group" id="promptInputGroup">
                             <div class="expandable-input-wrapper">
                                 <input type="text" id="promptInput" placeholder="新指令...">
@@ -146,26 +49,113 @@
             </div>
         </div>
 
-        <div class="col s12 m6 equal-height-col">
-            <div class="card" style="height: 415px; max-height: 415px; box-sizing: border-box;">
+        <div class="col s12 m6 equal-height-col" id="todoCol">
+            <div class="card" id="todoCard" style="height: 415px; max-height: 415px; box-sizing: border-box;">
                 <div class="card-content">
                     <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">playlist_add_check</i>任务中心</h2>
-                        <div class="expandable-input-group" id="todoInputGroup">
-                            <div class="expandable-input-wrapper">
-                                <input type="text" id="todoInput" placeholder="新待办...">
+                        <h2 class="title-text"><i class="material-icons left-icon">playlist_add_check</i>待办工作</h2>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="expandable-input-group" id="todoInputGroup">
+                                <div class="expandable-input-wrapper">
+                                    <input type="text" id="todoInput" placeholder="新待办...">
+                                </div>
+                                <div class="action-btn-circle" onclick="handleTodoAction()">
+                                    <i class="material-icons" id="todoIcon">add</i>
+                                </div>
                             </div>
-                            <div class="action-btn-circle" onclick="handleTodoAction()">
-                                <i class="material-icons" id="todoIcon">add</i>
+                            <div class="action-btn-circle" onclick="toggleTodoExpand()" title="查看已办" style="background: var(--gh-lvl-2);">
+                                <i class="material-icons" id="todoExpandIcon">chevron_right</i>
                             </div>
                         </div>
                     </div>
 
-                    <div class="list-container" id="todoContainer" style="max-height: 160px;"></div>
+                    <div class="list-container" id="todoContainer" style="max-height: 340px;"></div>
+                </div>
+            </div>
+            <div class="card" id="doneCard" style="height: 415px; max-height: 415px; box-sizing: border-box; display: none;">
+                <div class="card-content">
+                    <div class="card-header-flex">
+                        <h2 class="title-text"><i class="material-icons left-icon">check_circle</i>已办工作</h2>
+                        <div class="action-btn-circle" onclick="toggleTodoExpand()" title="返回待办" style="background: var(--gh-lvl-2);">
+                            <i class="material-icons" id="todoExpandIconBack">chevron_left</i>
+                        </div>
+                    </div>
+                    <div class="list-container" id="doneContainer" style="max-height: 340px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                    <div style="margin-top: 30px;">
-                        <p style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-left: 8px;">最近已办结</p>
-                        <div class="list-container" id="doneContainer" style="opacity: 0.6; max-height: 100px;"></div>
+    <!-- 督办提醒模块 -->
+    <div class="row">
+        <div class="col s12">
+            <div class="card">
+                <div class="card-content">
+                    <div class="card-header-flex">
+                        <h2 class="title-text"><i class="material-icons left-icon">assignment</i>督办提醒</h2>
+                    </div>
+
+                    <!-- 标签页 -->
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <button class="supervision-tab-btn active" id="tab-btn-items" onclick="showSupervisionTab('items')">督办清单</button>
+                        <button class="supervision-tab-btn" id="tab-btn-depts" onclick="showSupervisionTab('depts')">科室映射</button>
+                        <button class="supervision-tab-btn" id="tab-btn-logs" onclick="showSupervisionTab('logs')">发送日志</button>
+                        <div style="flex: 1;"></div>
+                        <button class="btn green darken-1 btn-small" onclick="openSupervisionDeptModal()" style="height: 32px; line-height: 32px; padding: 0 12px;">
+                            <i class="material-icons left" style="font-size: 16px;">add</i>添加科室
+                        </button>
+                        <div class="expandable-input-group" style="display: inline-flex;">
+                            <div class="action-btn-circle" onclick="openSupervisionModal()" title="添加事项">
+                                <i class="material-icons">add</i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 督办清单 -->
+                    <div id="supervision-items">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>编号</th>
+                                    <th>事项名称</th>
+                                    <th>承办科室</th>
+                                    <th>截止日期</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supervisionList"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 科室映射 -->
+                    <div id="supervision-depts" style="display: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>科室名称</th>
+                                    <th>微信名称</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supervisionDeptList"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 发送日志 -->
+                    <div id="supervision-logs" style="display: none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>发送时间</th>
+                                    <th>事项编号</th>
+                                    <th>事项名称</th>
+                                    <th>科室</th>
+                                    <th>截止日期</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supervisionLogList"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -177,21 +167,71 @@
             <div class="card">
                 <div class="card-content">
                     <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">travel_explore</i>跨省实时情报库</h2>
+                        <h2 class="title-text"><i class="material-icons left-icon">travel_explore</i>各省新闻</h2>
                         <div class="expandable-input-group" id="fetchInputGroup">
                             <div class="action-btn-circle" onclick="startFetch()" id="fetchBtn" title="刷新情报">
                                 <i class="material-icons">refresh</i>
-                            </div>
-                            <div class="action-btn-circle" onclick="openExportModal()" title="导出Word" style="margin-left: 8px;">
-                                <i class="material-icons">file_download</i>
                             </div>
                         </div>
                     </div>
                     <div style="display: flex; margin-bottom: 20px;" id="provinceTabs"></div>
                     <div id="newsTableWrapper">
-                        <div style="text-align: center; padding: 40px 0; color: #cbd5e1;">
+                        <div style="text-align: center; padding: 40px 0; color: var(--text-sub);">
                             <i class="material-icons" style="font-size: 48px;">map</i>
                             <p>点击上方省份标签调取实时报文</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重点工作模块 -->
+    <div class="row">
+        <div class="col s12">
+            <div class="card">
+                <div class="card-content">
+                    <div class="card-header-flex" id="taskCardHeader">
+                        <h2 class="title-text"><i class="material-icons left-icon">assignment</i><span id="taskTitleText">重点工作</span></h2>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="expandable-input-group" id="taskInputGroup">
+                                <div class="action-btn-circle" onclick="openTaskModal()">
+                                    <i class="material-icons">add</i>
+                                </div>
+                            </div>
+                            <button id="wechatAddBtn" class="btn green darken-1 btn-small" onclick="openAddWechatReminder()" style="height: 32px; line-height: 32px; padding: 0 12px; display: none;">
+                                <i class="material-icons left" style="font-size: 16px;">add</i>添加提醒
+                            </button>
+                            <button id="wechatTemplateBtn" class="btn blue darken-1 btn-small" style="margin-left: 8px; height: 32px; line-height: 32px; padding: 0 12px; display: none;" onclick="openTemplateModal()">
+                                <i class="material-icons left" style="font-size: 16px;">description</i>管理模板
+                            </button>
+                            <div class="action-btn-circle" onclick="toggleWechatReminder()" title="切换到微信提醒" style="background: var(--gh-lvl-2);" id="wechatToggleBtn">
+                                <i class="material-icons" id="wechatToggleIcon">chevron_right</i>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="keyTaskSection">
+                        <div class="key-task-header-row">
+                            <div class="key-task-col key-task-index-header">序号</div>
+                            <div class="key-task-col key-task-name-header">工作任务</div>
+                            <div class="key-task-col key-task-nodes-header">节点任务</div>
+                            <div class="key-task-col key-task-progress-header">进展</div>
+                            <div class="key-task-col key-task-tags-header">标签</div>
+                            <div class="key-task-col key-task-action-header">操作</div>
+                        </div>
+                        <div id="keyTaskList" class="key-task-list"></div>
+                    </div>
+
+                    <!-- 微信提醒模块（默认隐藏） -->
+                    <div id="wechatReminderSection" style="display: none;">
+                        <div class="key-task-header-row">
+                            <div class="key-task-col key-task-index-header">序号</div>
+                            <div class="key-task-col wechat-header-name" style="flex: 2;">提醒事项</div>
+                            <div class="key-task-col wechat-header-time" style="flex: 1;">要求时间</div>
+                            <div class="key-task-col wechat-header-time" style="flex: 1;">发送时间</div>
+                            <div class="key-task-col wechat-header-target" style="flex: 1;">被提醒人</div>
+                            <div class="key-task-col key-task-action-header">操作</div>
+                        </div>
+                        <div id="wechatReminderList" class="key-task-list"></div>
                     </div>
                 </div>
             </div>
@@ -226,7 +266,7 @@
                 <input id="exportDeadline" type="text" placeholder="报送截止时间（如：3月26日（周三））">
             </div>
             <div class="input-field">
-                <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 10px;">选择要点：</p>
+                <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 10px;">选择要点：</p>
                 <div id="exportTopicList" style="max-height: 200px; overflow-y: auto;"></div>
             </div>
         </div>
@@ -235,516 +275,206 @@
             <a href="#!" class="waves-effect waves-green btn-flat" onclick="exportWord()">导出</a>
         </div>
     </div>
+
+    <!-- 添加要点弹窗 -->
+    <div id="addTopicModal" class="modal">
+        <div class="modal-content">
+            <h4>添加到要点</h4>
+            <div class="input-field">
+                <input id="topicTitle" type="text" placeholder="要点标题（如：道路运输从业人员从业年龄调整衔接工作）">
+            </div>
+            <div class="input-field">
+                <input id="topicDepartment" type="text" placeholder="报送科室（如：事务中心）">
+            </div>
+            <div class="input-field">
+                <input id="topicDescription" type="text" placeholder="备注说明（可选）">
+            </div>
+            <input type="hidden" id="topicNewsId">
+        </div>
+        <div class="modal-footer">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitAddTopic()">添加</a>
+        </div>
+    </div>
+
+    <!-- 编辑待办弹窗 -->
+    <div id="editTodoModal" class="modal">
+        <div class="modal-content">
+            <h4>编辑待办</h4>
+            <div class="input-field">
+                <input id="editTodoContent" type="text" placeholder="待办内容">
+            </div>
+            <input type="hidden" id="editTodoId">
+        </div>
+        <div class="modal-footer">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitEditTodo()">保存</a>
+        </div>
+    </div>
+
+    <!-- 重点工作弹窗 -->
+    <div id="keyTaskModal" class="modal" style="width: 95%; max-width: 1200px;">
+        <div class="modal-content" style="padding: 25px;">
+            <h4 id="keyTaskModalTitle" style="margin-bottom: 20px; font-size: 1.3rem; font-weight: 600;">添加重点工作</h4>
+
+            <div class="row" style="margin-bottom: 15px;">
+                <div class="col s12 m8">
+                    <div class="input-field" style="margin: 0;">
+                        <input id="taskName" type="text" placeholder="输入工作名称" style="border-bottom: 1px solid var(--border);">
+                    </div>
+                </div>
+                <div class="col s12 m4">
+                    <div class="input-field" style="margin: 0;">
+                        <input id="taskSortOrder" type="number" placeholder="排序序号" value="0" style="border-bottom: 1px solid var(--border);">
+                        <span style="font-size: 0.7rem; color: var(--text-light);">数字越小越靠前</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 任务节点 -->
+            <div style="margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <label style="font-size: 0.85rem; color: var(--text-sub);">任务节点</label>
+                    <button type="button" class="btn-floating btn-small waves-effect waves-light green" onclick="addTaskNode()" style="height: 28px; width: 28px; line-height: 28px;">
+                        <i class="material-icons" style="font-size: 18px;">add</i>
+                    </button>
+                </div>
+                <div id="taskNodesContainer" style="border: 1px solid var(--border-light); border-radius: 8px; padding: 10px; background: var(--bg-body);"></div>
+            </div>
+
+            <!-- 标签选择 -->
+            <div style="margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <label style="font-size: 0.85rem; color: var(--text-sub);">标签</label>
+                    <button type="button" class="btn-floating btn-small waves-effect waves-light blue" onclick="openTagModal()" style="height: 28px; width: 28px; line-height: 28px;">
+                        <i class="material-icons" style="font-size: 18px;">add</i>
+                    </button>
+                </div>
+                <div id="taskTagsContainer" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-body); min-height: 40px;"></div>
+            </div>
+
+            <input type="hidden" id="taskId">
+        </div>
+        <div class="modal-footer" style="padding: 0 25px 20px;">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn" style="background: var(--gh-lvl-3); color: #fff;" onclick="saveKeyTask()">保存</a>
+        </div>
+    </div>
+
+    <!-- 添加微信提醒弹窗 -->
+    <div id="addWechatReminderModal" class="modal" style="width: 50%; max-width: 600px;">
+        <div class="modal-content" style="padding: 25px;">
+            <h4 style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 600;">添加微信提醒</h4>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="reminderContent" type="text" placeholder="提醒事项内容">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="reminderRequiredTime" type="text" placeholder="要求时间（如：今天下午、3月31日前）">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="reminderSendTime" type="datetime-local" placeholder="发送时间（可选，格式：2026-03-31 14:00）">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="reminderTargets" type="text" placeholder="被提醒人（多个用逗号分隔，如：张三,李四）">
+            </div>
+        </div>
+        <div class="modal-footer" style="padding: 0 25px 15px;">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitWechatReminder()">保存</a>
+        </div>
+    </div>
+
+    <!-- 模板管理弹窗 -->
+    <div id="templateModal" class="modal" style="width: 40%; max-width: 500px;">
+        <div class="modal-content" style="padding: 25px;">
+            <h4 style="margin-bottom: 15px; font-size: 1.1rem; font-weight: 600;">管理消息模板</h4>
+            <div id="templateListContainer" style="margin-bottom: 15px; max-height: 200px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; padding: 10px;"></div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                <input id="newTemplateName" type="text" placeholder="模板名称" style="flex: 1; margin: 0; border: none;">
+                <a class="btn green darken-1" style="padding: 0 15px; height: 32px; line-height: 32px;" onclick="addTemplate()">添加</a>
+            </div>
+            <div style="margin-top: 15px;">
+                <textarea id="newTemplateContent" class="materialize-textarea" placeholder="模板内容（可用占位符：{content}, {required_time}）" style="min-height: 80px;"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding: 0 25px 15px;">
+            <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat">关闭</a>
+        </div>
+    </div>
+
+    <!-- 标签管理弹窗 -->
+    <div id="tagModal" class="modal" style="width: 35%; max-width: 350px;">
+        <div class="modal-content" style="padding: 25px;">
+            <h4 style="margin-bottom: 15px; font-size: 1.1rem; font-weight: 600;">管理标签</h4>
+            <div id="tagListContainer" style="margin-bottom: 15px; max-height: 200px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; padding: 10px;"></div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                <input id="newTagName" type="text" placeholder="新标签名称" style="flex: 1; margin: 0; border: none;">
+                <input id="newTagColor" type="color" value="#3f51b5" style="width: 32px; height: 32px; padding: 0; border: none; cursor: pointer;">
+                <a class="btn green darken-1" style="padding: 0 15px; height: 32px; line-height: 32px;" onclick="addTaskTag()">添加</a>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding: 0 25px 15px;">
+            <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat">关闭</a>
+        </div>
+    </div>
+
+    <!-- 督办提醒 - 添加事项弹窗 -->
+    <div id="supervisionAssignModal" class="modal" style="width: 50%; max-width: 500px;">
+        <div class="modal-content" style="padding: 25px;">
+            <h4 id="supervisionAssignTitle" style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 600;">添加督办事项</h4>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="supervisionTaskName" type="text" placeholder="事项名称">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="supervisionDeptName" type="text" placeholder="承办科室（如：综合科）">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="supervisionDueDate" type="date" placeholder="截止日期">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="supervisionRemark" type="text" placeholder="备注（可选）">
+            </div>
+            <input type="hidden" id="supervisionAssignId">
+        </div>
+        <div class="modal-footer" style="padding: 0 25px 15px;">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveSupervisionAssign()">保存</a>
+        </div>
+    </div>
+
+    <!-- 督办提醒 - 添加科室弹窗 -->
+    <div id="supervisionDeptModal" class="modal" style="width: 40%; max-width: 400px;">
+        <div class="modal-content" style="padding: 25px;">
+            <h4 id="supervisionDeptTitle" style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 600;">添加科室</h4>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="supervisionDeptNameInput" type="text" placeholder="科室名称（如：综合科）">
+            </div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <input id="supervisionDeptWechat" type="text" placeholder="微信名称（如：张三）">
+            </div>
+            <input type="hidden" id="supervisionDeptId">
+        </div>
+        <div class="modal-footer" style="padding: 0 25px 15px;">
+            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveSupervisionDept()">保存</a>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 <script>
-    // ========== 热力图（保持不变） ==========
-    const grid = document.getElementById('heatmapGrid');
-    for (let i = 0; i < 112; i++) {
-        const box = document.createElement('div');
-        const r = Math.random();
-        box.className = 'heat-box' + (r > 0.9 ? ' lvl-4' : r > 0.7 ? ' lvl-3' : r > 0.5 ? ' lvl-2' : r > 0.3 ? ' lvl-1' : '');
-        grid.appendChild(box);
-    }
+    // ========== 需要Jinja2渲染的变量（全局） ==========
+    window.provinceNews = {{ province_news | tojson }};
+    window.provinces = Object.keys(window.provinceNews);
 
-    // ========== 新闻模块 ==========
-    // jinja2 template syntax
-    const provinceNews = {{ province_news | tojson }};
-    const provinces = Object.keys(provinceNews);
-    const tabsContainer = document.getElementById('provinceTabs');
+    // 初始化省份标签
+    var tabsContainer = document.getElementById('provinceTabs');
     if (tabsContainer) {
-        tabsContainer.innerHTML = provinces.map(p => `
-            <div class="p-tab" onclick="showNews(this, '${p}')">${p}</div>
-        `).join('');
+        tabsContainer.innerHTML = window.provinces.map(function(p) {
+            return '<div class="p-tab" onclick="showNews(this, \'' + p + '\')">' + p + '</div>';
+        }).join('');
     }
-
-    let currentProvinceNews = [];
-    let newsExpanded = false;
-
-    function showNews(el, province) {
-        document.querySelectorAll('.p-tab').forEach(t => t.classList.remove('active'));
-        el.classList.add('active');
-        const newsList = provinceNews[province];
-        currentProvinceNews = newsList || [];
-        newsExpanded = false;
-        renderNewsList();
-    }
-
-    function renderNewsList() {
-        const displayList = newsExpanded ? currentProvinceNews : currentProvinceNews.slice(0, 11);
-        const hasMore = currentProvinceNews.length > 11;
-
-        if (!currentProvinceNews || currentProvinceNews.length === 0) {
-            document.getElementById('newsTableWrapper').innerHTML = '<div style="text-align:center; padding:40px 0; color:#cbd5e1;">暂无情报</div>';
-            return;
-        }
-        let html = `
-            <table class="highlight" style="font-size: 0.85rem;">
-                <thead>
-                     <tr><th style="padding: 10px;">情报摘要</th><th width="95" style="padding: 10px;">日期</th><th width="75" style="padding: 10px;">操作</th></tr>
-                </thead>
-                <tbody>
-        `;
-        displayList.forEach(item => {
-            const escapedTitle = item.title.replace(/'/g, "\\'");
-            html += `
-                 <tr style="line-height: 1.8;">
-                    <td style="padding: 8px 10px;"><a href="${item.url}" target="_blank" style="color: #1e3a8a;">${item.title}</a></td>
-                    <td class="grey-text" style="padding: 8px 10px; font-size: 0.8rem;">${item.publish_date}</td>
-                    <td style="padding: 8px 10px;"><i class="material-icons small blue-text" style="cursor:pointer; font-size: 20px;" onclick="addToTopic(${item.id}, '${escapedTitle}')">bookmark_add</i></td>
-                 </tr>
-            `;
-        });
-        html += `</tbody></table>`;
-
-        if (hasMore) {
-            const arrowHtml = newsExpanded
-                ? '<div onclick="toggleNews()" style="text-align:center;padding:10px;cursor:pointer;color:#3f51b5;">▲ 收起</div>'
-                : '<div onclick="toggleNews()" style="text-align:center;padding:10px;cursor:pointer;color:#3f51b5;">▼ 查看更多（还剩 ' + (currentProvinceNews.length - 11) + ' 条）</div>';
-            html += arrowHtml;
-        }
-
-        document.getElementById('newsTableWrapper').innerHTML = html;
-    }
-
-    function toggleNews() {
-        newsExpanded = !newsExpanded;
-        renderNewsList();
-    }
-
-    function addToTopic(newsId, newsTitle) {
-        const title = prompt('请输入要点标题（例如：道路运输从业人员从业年龄调整衔接工作）', '');
-        if (!title) return;
-        const department = prompt('请输入报送科室（例如：事务中心）', '');
-        if (!department) return;
-        const description = prompt('请输入备注说明（可选）', '');
-        fetch('/api/add_news_to_topic', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                news_id: parseInt(newsId),
-                title: title,
-                department: department,
-                description: description || ''
-            })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'ok') {
-                M.toast({html: `✅ 已添加到要点“${title}”`, classes: 'rounded'});
-            } else {
-                M.toast({html: '添加失败：' + (data.error || '未知错误'), classes: 'rounded red'});
-            }
-        })
-        .catch(err => M.toast({html: '添加失败：' + err, classes: 'rounded red'}));
-    }
-
-    // ========== 待办模块 ==========
-    let todos = [], done = [];
-
-    async function loadTodos() {
-        const res = await fetch('/api/todos');
-        const allTodos = await res.json();
-        todos = allTodos.filter(t => t.status === 0);
-        done = allTodos.filter(t => t.status === 1);
-        renderTodos();
-    }
-
-    function renderTodos() {
-        const todoContainer = document.getElementById('todoContainer');
-        const doneContainer = document.getElementById('doneContainer');
-        if (todoContainer) {
-            todoContainer.innerHTML = todos.map(t => `
-                <div class="list-item" style="line-height: 1.8;">
-                    <span class="text" style="font-size: 0.85rem; color: #1e3a8a;">${t.content}</span>
-                    <div class="list-btns">
-                        <i class="material-icons blue-text" onclick="editTodo(${t.id})">edit</i>
-                        <i class="material-icons green-text" onclick="completeTask(${t.id})">check_circle</i>
-                        <i class="material-icons red-text" onclick="deleteTodo(${t.id})">delete</i>
-                    </div>
-                </div>
-            `).join('');
-        }
-        if (doneContainer) {
-            doneContainer.innerHTML = done.map(t => `
-                <div class="list-item" style="line-height: 1.8;">
-                    <span class="text" style="text-decoration: line-through; font-size: 0.85rem; color: #666;">${t.content}</span>
-                    <div class="list-btns">
-                        <i class="material-icons orange-text" onclick="undoTask(${t.id})">history</i>
-                        <i class="material-icons red-text" onclick="deleteTodo(${t.id})">delete</i>
-                    </div>
-                </div>
-            `).join('');
-        }
-    }
-
-    async function handleTodoAction() {
-        const group = document.getElementById('todoInputGroup');
-        const input = document.getElementById('todoInput');
-        const icon = document.getElementById('todoIcon');
-
-        if (!group.classList.contains('active')) {
-            group.classList.add('active');
-            icon.innerText = 'check';
-            input.focus();
-        } else {
-            if (input.value.trim()) {
-                const res = await fetch('/api/todos', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ content: input.value.trim() })
-                });
-                if (res.ok) {
-                    input.value = '';
-                    await loadTodos();
-                    M.toast({html: '待办已添加', classes: 'rounded'});
-                } else {
-                    M.toast({html: '添加失败', classes: 'rounded red'});
-                }
-            }
-            group.classList.remove('active');
-            icon.innerText = 'add';
-        }
-    }
-
-    async function editTodo(id) {
-        const todo = todos.find(t => t.id === id);
-        if (!todo) return;
-        const newText = prompt('编辑任务', todo.content);
-        if (newText && newText.trim()) {
-            const res = await fetch(`/api/todos/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: newText.trim() })
-            });
-            if (res.ok) {
-                await loadTodos();
-                M.toast({html: '已更新', classes: 'rounded'});
-            } else {
-                M.toast({html: '更新失败', classes: 'rounded red'});
-            }
-        }
-    }
-
-    async function completeTask(id) {
-        const res = await fetch(`/api/todos/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 1 })
-        });
-        if (res.ok) {
-            await loadTodos();
-            M.toast({html: '任务已完成', classes: 'rounded'});
-        } else {
-            M.toast({html: '操作失败', classes: 'rounded red'});
-        }
-    }
-
-    async function undoTask(id) {
-        const res = await fetch(`/api/todos/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 0 })
-        });
-        if (res.ok) {
-            await loadTodos();
-            M.toast({html: '已移回待办', classes: 'rounded'});
-        } else {
-            M.toast({html: '操作失败', classes: 'rounded red'});
-        }
-    }
-
-    async function deleteTodo(id) {
-        if (!confirm('确定要删除这条待办吗？')) return;
-        const res = await fetch(`/api/todos/${id}`, {
-            method: 'DELETE'
-        });
-        if (res.ok) {
-            await loadTodos();
-            M.toast({html: '已删除', classes: 'rounded'});
-        } else {
-            M.toast({html: '删除失败', classes: 'rounded red'});
-        }
-    }
-
-    // ========== 指令模块 ==========
-    let prompts = [];
-    let promptData = [];
-
-    async function loadPrompts() {
-        const res = await fetch('/api/prompts');
-        promptData = await res.json();
-        prompts = promptData.map(p => p.name);
-        renderPrompts();
-    }
-
-    function renderPrompts() {
-        document.getElementById('promptGrid').innerHTML = promptData.map(p => `
-            <div class="prompt-chip">
-                <span onclick="copyPrompt(${p.id})">${p.name}</span>
-                <div class="list-btns">
-                    <i class="material-icons blue-text" onclick="editPrompt(${p.id})">edit</i>
-                    <i class="material-icons red-text" onclick="deletePrompt(${p.id})">delete</i>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function handlePromptAction() {
-        const group = document.getElementById('promptInputGroup');
-        const input = document.getElementById('promptInput');
-        const icon = document.getElementById('promptIcon');
-
-        if (!group.classList.contains('active')) {
-            group.classList.add('active');
-            icon.innerText = 'check';
-            input.focus();
-        } else {
-            if (input.value.trim()) {
-                openPromptModal(null, input.value.trim(), '');
-            }
-            group.classList.remove('active');
-            icon.innerText = 'add';
-            input.value = '';
-        }
-    }
-
-    async function createPrompt(name, content) {
-        const res = await fetch('/api/prompts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, content })
-        });
-        if (res.ok) {
-            await loadPrompts();
-            M.toast({html: '指令已添加', classes: 'rounded'});
-        } else {
-            M.toast({html: '添加失败', classes: 'rounded red'});
-        }
-    }
-
-    let currentEditPromptId = null;
-
-    function openPromptModal(id = null, name = '', content = '') {
-        currentEditPromptId = id;
-        document.getElementById('promptModalName').value = name;
-        document.getElementById('promptModalContent').value = content;
-        var modal = M.Modal.init(document.getElementById('promptModal'), {
-            dismissible: true,
-            startingTop: '10%'
-        });
-        modal.open();
-    }
-
-    async function editPrompt(id) {
-        const p = promptData.find(p => p.id === id);
-        if (!p) return;
-        openPromptModal(id, p.name, p.content);
-    }
-
-    async function savePromptEdit() {
-        const name = document.getElementById('promptModalName').value.trim();
-        const content = document.getElementById('promptModalContent').value.trim();
-        if (!name || !content) {
-            M.toast({html: '名称和内容不能为空', classes: 'rounded red'});
-            return;
-        }
-        const res = currentEditPromptId
-            ? await fetch(`/api/prompts/${currentEditPromptId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, content })
-              })
-            : await fetch('/api/prompts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, content })
-              });
-        if (res.ok) {
-            await loadPrompts();
-            M.Modal.getInstance(document.getElementById('promptModal')).close();
-            M.toast({html: currentEditPromptId ? '已更新' : '指令已添加', classes: 'rounded'});
-        } else {
-            M.toast({html: '操作失败', classes: 'rounded red'});
-        }
-    }
-
-    async function deletePrompt(id) {
-        if (!confirm('确定要删除这条指令吗？')) return;
-        const res = await fetch(`/api/prompts/${id}`, {
-            method: 'DELETE'
-        });
-        if (res.ok) {
-            await loadPrompts();
-            M.toast({html: '已删除', classes: 'rounded'});
-        } else {
-            M.toast({html: '删除失败', classes: 'rounded red'});
-        }
-    }
-
-    window.copyPrompt = (id) => {
-        const p = promptData.find(p => p.id === id);
-        if (p) {
-            navigator.clipboard.writeText(p.content);
-            M.toast({html: `已复制指令: ${p.name}`, classes:'rounded'});
-        }
-    };
-
-    // ========== 导出Word模块 ==========
-    let allTopics = [];
-
-    async function openExportModal() {
-        // 加载所有要点
-        const res = await fetch('/api/topics');
-        allTopics = await res.json();
-        const topicList = document.getElementById('exportTopicList');
-        if (allTopics.length === 0) {
-            topicList.innerHTML = '<p style="color: #999;">暂无报送要点，请先从情报库中添加新闻到要点</p>';
-        } else {
-            topicList.innerHTML = allTopics.map(t => `
-                <p>
-                    <input type="checkbox" id="topic_${t.id}" value="${t.id}" class="filled-in">
-                    <label for="topic_${t.id}" style="margin-left: 10px;">${t.title}（${t.department}）</label>
-                </p>
-            `).join('');
-        }
-        document.getElementById('exportIssue').value = '';
-        document.getElementById('exportDeadline').value = '';
-        var modal = M.Modal.init(document.getElementById('exportModal'), {
-            dismissible: true,
-            startingTop: '10%'
-        });
-        modal.open();
-    }
-
-    async function exportWord() {
-        const issue = document.getElementById('exportIssue').value.trim();
-        const deadline = document.getElementById('exportDeadline').value.trim();
-        const selectedTopics = Array.from(document.querySelectorAll('#exportTopicList input[type="checkbox"]:checked')).map(cb => parseInt(cb.value));
-
-        if (!issue) {
-            M.toast({html: '请输入期号', classes: 'rounded red'});
-            return;
-        }
-        if (selectedTopics.length === 0) {
-            M.toast({html: '请选择至少一个要点', classes: 'rounded red'});
-            return;
-        }
-
-        try {
-            const res = await fetch('/api/export_word', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    topic_ids: selectedTopics,
-                    issue: issue,
-                    deadline: deadline || '3月26日（周三）'
-                })
-            });
-            if (res.ok) {
-                M.Modal.getInstance(document.getElementById('exportModal')).close();
-                // 自动下载
-                const blob = await res.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `政务信息报送要点提示_${issue}.docx`;
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                a.remove();
-                M.toast({html: '导出成功', classes: 'rounded'});
-            } else {
-                M.toast({html: '导出失败', classes: 'rounded red'});
-            }
-        } catch (err) {
-            M.toast({html: '导出失败: ' + err, classes: 'rounded red'});
-        }
-    }
-
-    // ========== 刷新情报模块 ==========
-    let isFetching = false;
-    let fetchInterval = null;
-
-    async function startFetch() {
-        if (isFetching) return;
-        isFetching = true;
-        const btn = document.getElementById('fetchBtn');
-        btn.style.animation = 'spin 1s linear infinite';
-
-        try {
-            const res = await fetch('/fetch', { method: 'POST' });
-            const data = await res.json();
-            if (data.status === 'started') {
-                M.toast({html: '⏳ 正在抓取各省情报...', classes: 'rounded'});
-                pollFetchStatus();
-            } else if (data.status === 'running') {
-                M.toast({html: '⚠️ ' + data.message, classes: 'rounded orange'});
-            }
-        } catch (err) {
-            M.toast({html: '启动失败: ' + err, classes: 'rounded red'});
-        }
-    }
-
-    async function pollFetchStatus() {
-        if (fetchInterval) clearInterval(fetchInterval);
-        fetchInterval = setInterval(async () => {
-            const res = await fetch('/fetch_status');
-            const status = await res.json();
-            if (!status.running) {
-                clearInterval(fetchInterval);
-                isFetching = false;
-                const btn = document.getElementById('fetchBtn');
-                btn.style.animation = '';
-                if (status.total_inserted > 0) {
-                    M.toast({html: `✅ 抓取完成，新增 ${status.total_inserted} 条情报`, classes: 'rounded green'});
-                    // 刷新当前显示的省份新闻
-                    const activeTab = document.querySelector('.p-tab.active');
-                    if (activeTab) {
-                        const province = activeTab.textContent;
-                        showNews(activeTab, province);
-                    }
-                } else {
-                    M.toast({html: '📭 暂无新增情报', classes: 'rounded'});
-                }
-            }
-        }, 2000);
-    }
-
-    // ========== 初始化 ==========
-    document.addEventListener('DOMContentLoaded', () => {
-        loadPrompts();
-        loadTodos();
-
-        // 点击页面其他区域自动收起输入框
-        document.addEventListener('click', (e) => {
-            const todoGroup = document.getElementById('todoInputGroup');
-            const promptGroup = document.getElementById('promptInputGroup');
-            const todoInput = document.getElementById('todoInput');
-            const promptInput = document.getElementById('promptInput');
-
-            // 任务中心
-            if (todoGroup.classList.contains('active') && !todoGroup.contains(e.target)) {
-                todoGroup.classList.remove('active');
-                document.getElementById('todoIcon').innerText = 'add';
-                todoInput.value = '';
-            }
-
-            // 助手指令
-            if (promptGroup.classList.contains('active') && !promptGroup.contains(e.target)) {
-                promptGroup.classList.remove('active');
-                document.getElementById('promptIcon').innerText = 'add';
-                promptInput.value = '';
-            }
-        });
-
-        // 默认选中第一个省份
-        if (provinces.length) {
-            const firstTab = document.querySelector('.p-tab');
-            if (firstTab) firstTab.click();
-        }
-    });
 </script>
+<script src="/static/index.js"></script>
 </body>
 </html>

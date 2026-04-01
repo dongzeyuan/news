@@ -1,0 +1,20 @@
+{
+    "web": {
+        "host": "0.0.0.0",
+        "port": 5000,
+        "debug": true
+    },
+    "database": {
+        "path": "data/news.db"
+    },
+    "logging": {
+        "file": "web_fetch.log",
+        "level": "INFO"
+    },
+    "news": {
+        "homepage_limit": 200
+    },
+    "scheduler": {
+        "check_interval_minutes": 30
+    }
+}
