@@ -75,26 +75,41 @@ class ProvinceFetcher:
 
     def save_to_db(self, items):
         """将新闻列表存入数据库（items每个元素为 (title, date, link, content)）"""
-        import sqlite3
-        conn = sqlite3.connect(self.db_path)
+        try:
+            # 尝试使用连接池
+            from db_pool import get_db_dict
+            conn = get_db_dict()
+        except ImportError:
+            # 回退到原始实现
+            import sqlite3
+            conn = sqlite3.connect(self.db_path)
+        
         cursor = conn.cursor()
         inserted = 0
         province = self.config['name']
         region = self.config['region']
-        for title, date, link, content in items:
+        
+        try:
+            for title, date, link, content in items:
+                try:
+                    cursor.execute('''
+                        INSERT OR IGNORE INTO news (province, region, title, publish_date, url, content)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    ''', (province, region, title, date, link, content))
+                    if cursor.rowcount > 0:
+                        inserted += 1
+                except Exception as e:
+                    logger.error(f"[{province}] 插入失败 {link}: {e}")
+            
+            conn.commit()
+            logger.info(f"[{province}] 数据库新增 {inserted} 条记录")
+            return inserted
+        finally:
+            # 确保连接被关闭或归还
             try:
-                cursor.execute('''
-                    INSERT OR IGNORE INTO news (province, region, title, publish_date, url, content)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                ''', (province, region, title, date, link, content))
-                if cursor.rowcount > 0:
-                    inserted += 1
-            except sqlite3.Error as e:
-                logger.error(f"[{province}] 插入失败 {link}: {e}")
-        conn.commit()
-        conn.close()
-        logger.info(f"[{province}] 数据库新增 {inserted} 条记录")
-        return inserted
+                conn.close()
+            except:
+                pass
 
     def run(self, limit=10, delay=1):
         """执行完整抓取流程"""

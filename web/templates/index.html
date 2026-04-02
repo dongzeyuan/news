@@ -120,7 +120,7 @@
                                     <th>事项名称</th>
                                     <th>承办科室</th>
                                     <th>截止日期</th>
-                                    <th>状态</th>
+                                    <th>提醒状态</th>
                                     <th>操作</th>
                                 </tr>
                             </thead>
@@ -198,15 +198,6 @@
                                     <i class="material-icons">add</i>
                                 </div>
                             </div>
-                            <button id="wechatAddBtn" class="btn green darken-1 btn-small" onclick="openAddWechatReminder()" style="height: 32px; line-height: 32px; padding: 0 12px; display: none;">
-                                <i class="material-icons left" style="font-size: 16px;">add</i>添加提醒
-                            </button>
-                            <button id="wechatTemplateBtn" class="btn blue darken-1 btn-small" style="margin-left: 8px; height: 32px; line-height: 32px; padding: 0 12px; display: none;" onclick="openTemplateModal()">
-                                <i class="material-icons left" style="font-size: 16px;">description</i>管理模板
-                            </button>
-                            <div class="action-btn-circle" onclick="toggleWechatReminder()" title="切换到微信提醒" style="background: var(--gh-lvl-2);" id="wechatToggleBtn">
-                                <i class="material-icons" id="wechatToggleIcon">chevron_right</i>
-                            </div>
                         </div>
                     </div>
                     <div id="keyTaskSection">
@@ -219,19 +210,6 @@
                             <div class="key-task-col key-task-action-header">操作</div>
                         </div>
                         <div id="keyTaskList" class="key-task-list"></div>
-                    </div>
-
-                    <!-- 微信提醒模块（默认隐藏） -->
-                    <div id="wechatReminderSection" style="display: none;">
-                        <div class="key-task-header-row">
-                            <div class="key-task-col key-task-index-header">序号</div>
-                            <div class="key-task-col wechat-header-name" style="flex: 2;">提醒事项</div>
-                            <div class="key-task-col wechat-header-time" style="flex: 1;">要求时间</div>
-                            <div class="key-task-col wechat-header-time" style="flex: 1;">发送时间</div>
-                            <div class="key-task-col wechat-header-target" style="flex: 1;">被提醒人</div>
-                            <div class="key-task-col key-task-action-header">操作</div>
-                        </div>
-                        <div id="wechatReminderList" class="key-task-list"></div>
                     </div>
                 </div>
             </div>
@@ -358,47 +336,6 @@
         <div class="modal-footer" style="padding: 0 25px 20px;">
             <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
             <a href="#!" class="waves-effect waves-green btn" style="background: var(--gh-lvl-3); color: #fff;" onclick="saveKeyTask()">保存</a>
-        </div>
-    </div>
-
-    <!-- 添加微信提醒弹窗 -->
-    <div id="addWechatReminderModal" class="modal" style="width: 50%; max-width: 600px;">
-        <div class="modal-content" style="padding: 25px;">
-            <h4 style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 600;">添加微信提醒</h4>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="reminderContent" type="text" placeholder="提醒事项内容">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="reminderRequiredTime" type="text" placeholder="要求时间（如：今天下午、3月31日前）">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="reminderSendTime" type="datetime-local" placeholder="发送时间（可选，格式：2026-03-31 14:00）">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="reminderTargets" type="text" placeholder="被提醒人（多个用逗号分隔，如：张三,李四）">
-            </div>
-        </div>
-        <div class="modal-footer" style="padding: 0 25px 15px;">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitWechatReminder()">保存</a>
-        </div>
-    </div>
-
-    <!-- 模板管理弹窗 -->
-    <div id="templateModal" class="modal" style="width: 40%; max-width: 500px;">
-        <div class="modal-content" style="padding: 25px;">
-            <h4 style="margin-bottom: 15px; font-size: 1.1rem; font-weight: 600;">管理消息模板</h4>
-            <div id="templateListContainer" style="margin-bottom: 15px; max-height: 200px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; padding: 10px;"></div>
-            <div style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
-                <input id="newTemplateName" type="text" placeholder="模板名称" style="flex: 1; margin: 0; border: none;">
-                <a class="btn green darken-1" style="padding: 0 15px; height: 32px; line-height: 32px;" onclick="addTemplate()">添加</a>
-            </div>
-            <div style="margin-top: 15px;">
-                <textarea id="newTemplateContent" class="materialize-textarea" placeholder="模板内容（可用占位符：{content}, {required_time}）" style="min-height: 80px;"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer" style="padding: 0 25px 15px;">
-            <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat">关闭</a>
         </div>
     </div>
 

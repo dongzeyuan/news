@@ -11,18 +11,23 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
 
 from scripts.fetcher import ProvinceFetcher
+from scripts.config_loader import get_config
 
 # ========== 加载配置 ==========
 CONFIG_PATH = os.path.join(BASE_DIR, 'config', 'provinces.json')
-FETCHER_CONFIG_PATH = os.path.join(BASE_DIR, 'config', 'fetcher_config.json')
 
-# 加载 fetcher 配置
-with open(FETCHER_CONFIG_PATH, 'r', encoding='utf-8') as f:
-    fetcher_cfg = json.load(f)
+# 从统一配置加载参数
+fetcher_config = get_config('fetcher', {})
+database_config = get_config('database', {})
+logging_config = get_config('logging', {})
 
-DB_PATH = os.path.join(BASE_DIR, fetcher_cfg['database']['path'])
-LOG_FILE = os.path.join(BASE_DIR, fetcher_cfg['logging']['file'])
-MAX_WORKERS = fetcher_cfg['fetch']['max_workers']
+DB_PATH = os.path.join(BASE_DIR, database_config.get('path', 'data/news.db'))
+LOG_FILE = os.path.join(BASE_DIR, 'logs', 'fetcher.log')
+MAX_WORKERS = fetcher_config.get('concurrent_requests', 5)
+MAX_RETRIES = fetcher_config.get('max_retries', 3)
+RETRY_DELAY = fetcher_config.get('retry_delay', 5)
+TIMEOUT = fetcher_config.get('timeout', 30)
+USER_AGENT = fetcher_config.get('user_agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
 # =============================
 
 def setup_logging():

@@ -1,20 +1,75 @@
 {
-    "web": {
+    "app": {
+        "name": "province_news",
+        "debug": true,
         "host": "0.0.0.0",
         "port": 5000,
-        "debug": true
+        "secret_key": "province_news_secret_key_2024"
     },
     "database": {
-        "path": "data/news.db"
+        "path": "data/news.db",
+        "max_connections": 20,
+        "initial_connections": 5,
+        "wal_mode": true,
+        "foreign_keys": true
     },
     "logging": {
-        "file": "web_fetch.log",
-        "level": "INFO"
+        "log_dir": "logs",
+        "log_level": "INFO",
+        "console_output": true,
+        "backup_count": 30,
+        "log_format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        "date_format": "%Y-%m-%d %H:%M:%S"
     },
-    "news": {
-        "homepage_limit": 200
+    "web": {
+        "homepage_news_limit": 200,
+        "recent_news_days": 5,
+        "region_order": ["华东地区", "西南地区", "华北地区", "华南地区", "华中地区", "东北地区", "西北地区"],
+        "fetch_task_timeout": 3600
+    },
+    "wechat": {
+        "window_title": "微信",
+        "search_box_offset_x": 140,
+        "search_box_offset_y": 50,
+        "input_box_offset_x": 475,
+        "input_box_offset_y": 620,
+        "window_width": 900,
+        "window_height": 700,
+        "hotkey_activate": ["ctrl", "alt", "w"],
+        "activation_delay": 2,
+        "send_delay": 0.3,
+        "failsafe": false
     },
     "scheduler": {
-        "check_interval_minutes": 30
+        "hour": 12,
+        "minute": 30,
+        "check_window_start": 20,
+        "check_window_end": 40,
+        "reminder_days_before": 1
+    },
+    "message": {
+        "template": "【工作提醒】\n您科室有{count}项工作事项即将到期，请及时处理：\n{tasks}\n{remarks}\n请尽快完成并反馈办理情况，收到请回复。",
+        "task_format": "{index}．{name}\n截止时间：{due}",
+        "remark_format": "{remark}",
+        "interval_seconds": 5
+    },
+    "validation": {
+        "max_lengths": {
+            "task_code": 50,
+            "task_name": 200,
+            "dept_name": 100,
+            "due_date": 10,
+            "remark": 500,
+            "wechat_name": 100
+        },
+        "date_format": "%Y-%m-%d",
+        "datetime_format": "%Y-%m-%d %H:%M"
+    },
+    "fetcher": {
+        "max_retries": 3,
+        "retry_delay": 5,
+        "timeout": 30,
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "concurrent_requests": 5
     }
 }

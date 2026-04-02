@@ -5,20 +5,25 @@ import re
 import json
 import threading
 import time
-import logging
 import sys
 
-# 配置日志 - 输出到文件
-LOG_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'logs', 'supervision.log')
-os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+# 统一日志配置
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'scripts'))
+from logging_config import setup_logging, get_logger
+from config_loader import get_config
 
-# 只输出到文件，不输出到控制台
-root_logger = logging.getLogger()
-root_logger.setLevel(logging.INFO)
-root_logger.addHandler(logging.FileHandler(LOG_FILE, encoding='utf-8'))
+# 初始化日志系统
+app_name = get_config('app.name', 'province_news')
+log_level = get_config('logging.log_level', 'INFO')
+console_output = get_config('logging.console_output', True)
+setup_logging(app_name=f'{app_name}_web', log_level=log_level, console_output=console_output)
+logger = get_logger(__name__)
 
-# 禁用werkzeug的HTTP访问日志
-logging.getLogger('werkzeug').setLevel(logging.WARNING)
+# 加载调度配置
+SCHEDULER_HOUR = get_config('scheduler.hour', 12)
+SCHEDULER_MINUTE = get_config('scheduler.minute', 30)
+CHECK_START = get_config('scheduler.check_window_start', 20)
+CHECK_END = get_config('scheduler.check_window_end', 40)
 
 # 添加scripts目录到路径
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'scripts'))
@@ -34,6 +39,7 @@ from db_helper import (
 # 项目根目录
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
+sys.path.insert(0, os.path.join(BASE_DIR, 'web'))  # 添加web目录以便导入api模块
 LOG_FILE = os.path.join(BASE_DIR, 'web_fetch.log')
 
 app = Flask(__name__)
@@ -48,7 +54,7 @@ fetch_status = {
 }
 
 # 固定的大区顺序
-REGION_ORDER = ['华东地区', '西南地区', '华北地区', '华南地区', '华中地区', '东北地区', '西北地区']
+REGION_ORDER = get_config('web.region_order', ['华东地区', '西南地区', '华北地区', '华南地区', '华中地区', '东北地区', '西北地区'])
 
 def clean_date(date_str):
     """提取标准日期 YYYY-MM-DD"""
@@ -70,12 +76,13 @@ def run_fetch_task():
     try:
         import run_fetcher
         run_fetcher.main()
-        new_count = get_recent_news_count(5)
+        recent_days = get_config('web.recent_news_days', 5)
+        new_count = get_recent_news_count(recent_days)
         fetch_status['total_inserted'] = new_count
         fetch_status['message'] = f'抓取完成，共新增 {new_count} 条新闻'
-        logging.info(f"抓取任务完成，新增 {new_count} 条")
+        logger.info(f"抓取任务完成，新增 {new_count} 条")
     except Exception as e:
-        logging.exception("抓取任务异常")
+        logger.exception("抓取任务异常")
         fetch_status['message'] = f'抓取失败: {str(e)}'
     finally:
         fetch_status['running'] = False
@@ -84,7 +91,8 @@ def run_fetch_task():
 # ========== 页面路由 ==========
 @app.route('/')
 def index():
-    rows = fetch_homepage_news(200)
+    homepage_limit = get_config('web.homepage_news_limit', 200)
+    rows = fetch_homepage_news(homepage_limit)
 
     province_news = {}
     provinces_info = []
@@ -165,17 +173,77 @@ def config_api(filename):
             return jsonify({'error': str(e)}), 400
 
 # ========== 注册蓝图 ==========
-from api import topics_bp, todos_bp, tasks_bp, reminders_bp, supervision_bp
+from api import topics_bp, todos_bp, tasks_bp, supervision_bp
 
 app.register_blueprint(topics_bp, url_prefix='')
 app.register_blueprint(todos_bp, url_prefix='')
 app.register_blueprint(tasks_bp, url_prefix='')
-app.register_blueprint(reminders_bp, url_prefix='')
 app.register_blueprint(supervision_bp, url_prefix='')
 
 # 启动时初始化数据库
 init_db_tables()
 init_supervision_tables()
 
+# 启动定时任务调度器
+def send_scheduled_reminders():
+    """检查并发送已到期的定时提醒"""
+    from db_helper import get_pending_scheduled, update_assignment, mark_as_reminded
+    from wechat_helper import send_to_wechat, build_reminder_message
+
+    assignments = get_pending_scheduled()
+    if not assignments:
+        return
+
+    # 按科室分组发送
+    groups = {}
+    for a in assignments:
+        key = a.get('wechat_name') or a['dept_name']
+        if key not in groups:
+            groups[key] = {'dept_name': a['dept_name'], 'assign_ids': [], 'tasks': [], 'remarks': []}
+        groups[key]['assign_ids'].append(a['id'])
+        groups[key]['tasks'].append({'name': a['task_name'], 'due': str(a['due_date'])})
+        if a.get('remark'):
+            groups[key]['remarks'].append(a['remark'])
+
+    for i, (wechat_name, data) in enumerate(groups.items()):
+        msg = build_reminder_message(data['tasks'], data['dept_name'])
+
+        success, result = send_to_wechat(wechat_name, msg, activate=(i==0))
+        if success:
+            for aid in data['assign_ids']:
+                mark_as_reminded(aid)
+                update_assignment(aid, schedule_status='sent')
+            logger.info(f"定时发送成功: {wechat_name}")
+        else:
+            logger.error(f"定时发送失败: {wechat_name} - {result}")
+
+# 使用APScheduler
+try:
+    from apscheduler.schedulers.background import BackgroundScheduler
+
+    scheduler = BackgroundScheduler()
+    # 每天在配置的时间窗口内，每分钟执行一次
+    scheduler.add_job(send_scheduled_reminders, 'cron', hour=str(SCHEDULER_HOUR), minute=f'{CHECK_START}-{CHECK_END}', id='scheduled_reminders')
+    scheduler.start()
+    logger.info(f"定时任务调度器已启动（每天{SCHEDULER_HOUR}:{SCHEDULER_MINUTE:02d}，检查窗口{CHECK_START}-{CHECK_END}每分钟）")
+except ImportError:
+    # 备用方案：使用简单线程定时检查
+    import threading
+    def backup_scheduler():
+        from datetime import datetime
+        while True:
+            now = datetime.now()
+            # 只在配置的时间窗口内检查
+            if now.hour == SCHEDULER_HOUR and CHECK_START <= now.minute <= CHECK_END:
+                send_scheduled_reminders()
+            time.sleep(60)
+
+    backup_thread = threading.Thread(target=backup_scheduler, daemon=True)
+    backup_thread.start()
+    logger.info(f"备用定时任务调度器已启动（每天{SCHEDULER_HOUR}:{SCHEDULER_MINUTE:02d}，检查窗口{CHECK_START}-{CHECK_END}每分钟）")
+
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    debug_mode = get_config('app.debug', True)
+    host = get_config('app.host', '0.0.0.0')
+    port = get_config('app.port', 5000)
+    app.run(debug=debug_mode, host=host, port=port)

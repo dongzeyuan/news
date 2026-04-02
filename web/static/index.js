@@ -641,15 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadKeyTasks();
     }, 100);
 
-    // 初始化新增的Modal
-    M.Modal.init(document.getElementById('addWechatReminderModal'), {
-        dismissible: true,
-        startingTop: '10%'
-    });
-    M.Modal.init(document.getElementById('templateModal'), {
-        dismissible: true,
-        startingTop: '10%'
-    });
+    // 初始化Modal
     M.Modal.init(document.getElementById('supervisionAssignModal'), {
         dismissible: true,
         startingTop: '10%'
@@ -1072,272 +1064,6 @@ async function deleteKeyTask(taskId) {
     }
 }
 
-// ========== 微信提醒模块 ==========
-let wechatRemindersData = [];
-let wechatTemplatesData = [];
-let isWechatReminderView = false;
-
-function toggleWechatReminder() {
-    const keyTaskSection = document.getElementById('keyTaskSection');
-    const wechatSection = document.getElementById('wechatReminderSection');
-    const taskInputGroup = document.getElementById('taskInputGroup');
-    const wechatToggleIcon = document.getElementById('wechatToggleIcon');
-    const taskTitleText = document.getElementById('taskTitleText');
-    const leftIcon = document.querySelector('#taskCardHeader .left-icon');
-    const wechatAddBtn = document.getElementById('wechatAddBtn');
-    const wechatTemplateBtn = document.getElementById('wechatTemplateBtn');
-
-    isWechatReminderView = !isWechatReminderView;
-
-    if (isWechatReminderView) {
-        keyTaskSection.style.display = 'none';
-        wechatSection.style.display = 'block';
-        taskInputGroup.style.display = 'none';
-        wechatToggleIcon.innerText = 'chevron_left';
-        taskTitleText.innerText = '微信提醒';
-        leftIcon.innerText = 'chat';
-        wechatAddBtn.style.display = 'inline-block';
-        wechatTemplateBtn.style.display = 'inline-block';
-        loadWechatReminders();
-    } else {
-        keyTaskSection.style.display = 'block';
-        wechatSection.style.display = 'none';
-        taskInputGroup.style.display = 'flex';
-        wechatToggleIcon.innerText = 'chevron_right';
-        taskTitleText.innerText = '重点工作';
-        leftIcon.innerText = 'assignment';
-        wechatAddBtn.style.display = 'none';
-        wechatTemplateBtn.style.display = 'none';
-    }
-}
-
-async function loadWechatReminders() {
-    try {
-        const res = await fetch('/api/wechat-reminders');
-        wechatRemindersData = await res.json();
-        renderWechatReminders();
-    } catch (err) {
-        console.error('加载微信提醒失败', err);
-    }
-}
-
-function renderWechatReminders() {
-    const container = document.getElementById('wechatReminderList');
-    if (!container) return;
-
-    if (wechatRemindersData.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 20px;">暂无微信提醒</p>';
-        return;
-    }
-
-    container.innerHTML = wechatRemindersData.map((r, index) => {
-        const targets = r.targets ? r.targets.map(t => t.target_name).join(', ') : '';
-        const statusText = r.status === 1 ? '<span style="color: green;">已发送</span>' :
-                           (r.status === 0 && r.send_time ? '<span style="color: orange;">定时待发</span>' : '<span style="color: #999;">待发送</span>');
-
-        return `
-            <div class="key-task-row" style="border-bottom: 1px solid var(--border-light);">
-                <div class="key-task-col wechat-col-index">${index + 1}</div>
-                <div class="key-task-col wechat-col-name">${r.content || ''}</div>
-                <div class="key-task-col wechat-col-time">${r.required_time || ''}</div>
-                <div class="key-task-col wechat-col-time">${r.send_time || ''}</div>
-                <div class="key-task-col wechat-col-target">${targets}</div>
-                <div class="key-task-col wechat-col-action">
-                    ${r.status !== 1 ? '<i class="material-icons green-text" title="立即发送" onclick="sendNowWechatReminder(' + r.id + ')">send</i>' : ''}
-                    <i class="material-icons red-text" title="删除" onclick="deleteWechatReminder(${r.id})">delete</i>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function openAddWechatReminder() {
-    document.getElementById('reminderContent').value = '';
-    document.getElementById('reminderRequiredTime').value = '';
-    document.getElementById('reminderSendTime').value = '';
-    document.getElementById('reminderTargets').value = '';
-    var modal = M.Modal.getInstance(document.getElementById('addWechatReminderModal'));
-    modal.open();
-}
-
-async function submitWechatReminder() {
-    const content = document.getElementById('reminderContent').value.trim();
-    const requiredTime = document.getElementById('reminderRequiredTime').value.trim();
-    const sendTimeInput = document.getElementById('reminderSendTime').value;
-    const targetsStr = document.getElementById('reminderTargets').value.trim();
-
-    if (!content) {
-        M.toast({html: '提醒内容不能为空', classes: 'rounded red'});
-        return;
-    }
-
-    // 解析发送时间
-    let sendTime = '';
-    if (sendTimeInput) {
-        sendTime = sendTimeInput.replace('T', ' ');
-    }
-
-    // 解析目标人员
-    const targets = targetsStr ? targetsStr.split(',').map(t => t.trim()).filter(t => t) : [];
-
-    try {
-        const res = await fetch('/api/wechat-reminders', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                content: content,
-                required_time: requiredTime,
-                send_time: sendTime,
-                targets: targets
-            })
-        });
-
-        if (res.ok) {
-            M.toast({html: '添加成功', classes: 'rounded'});
-            var modal = M.Modal.getInstance(document.getElementById('addWechatReminderModal'));
-            modal.close();
-            loadWechatReminders();
-        } else {
-            const err = await res.json();
-            M.toast({html: err.error || '添加失败', classes: 'rounded red'});
-        }
-    } catch (err) {
-        M.toast({html: '添加失败', classes: 'rounded red'});
-    }
-}
-
-async function sendNowWechatReminder(reminderId) {
-    try {
-        const res = await fetch('/api/wechat-reminders/' + reminderId + '/send-now', {
-            method: 'POST'
-        });
-
-        if (res.ok) {
-            M.toast({html: '发送成功', classes: 'rounded'});
-            loadWechatReminders();
-        } else {
-            const err = await res.json();
-            M.toast({html: err.error || '发送失败', classes: 'rounded red'});
-        }
-    } catch (err) {
-        M.toast({html: '发送失败', classes: 'rounded red'});
-    }
-}
-
-async function deleteWechatReminder(reminderId) {
-    if (!confirm('确定要删除此提醒吗？')) return;
-
-    try {
-        console.log('删除提醒 ID:', reminderId);
-        const res = await fetch('/api/wechat-reminders/' + reminderId + '?t=' + Date.now(), {
-            method: 'DELETE'
-        });
-
-        console.log('响应状态:', res.status);
-        const text = await res.text();
-        console.log('响应文本:', text);
-
-        let data;
-        try {
-            data = JSON.parse(text);
-        } catch {
-            data = { error: text };
-        }
-
-        if (res.ok && data.status === 'ok') {
-            M.toast({html: '已删除', classes: 'rounded'});
-            // 从本地数据中移除
-            const idToDelete = parseInt(reminderId);
-            wechatRemindersData = wechatRemindersData.filter(r => r.id !== idToDelete && r.id !== reminderId);
-            renderWechatReminders();
-        } else {
-            M.toast({html: '删除失败: ' + (data.error || JSON.stringify(data)), classes: 'rounded red'});
-        }
-    } catch (err) {
-        console.error('删除失败:', err);
-        M.toast({html: '删除失败: ' + err.message, classes: 'rounded red'});
-    }
-}
-
-// 模板管理
-async function loadWechatTemplates() {
-    try {
-        const res = await fetch('/api/wechat-reminder-templates');
-        wechatTemplatesData = await res.json();
-        renderWechatTemplates();
-    } catch (err) {
-        console.error('加载模板失败', err);
-    }
-}
-
-function renderWechatTemplates() {
-    const container = document.getElementById('templateListContainer');
-    if (!container) return;
-
-    if (wechatTemplatesData.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-light); text-align: center;">暂无模板</p>';
-        return;
-    }
-
-    container.innerHTML = wechatTemplatesData.map(t => `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1px solid var(--border-light);">
-            <span>${t.name}</span>
-            <i class="material-icons red-text" style="cursor: pointer;" onclick="deleteTemplate(${t.id})">delete</i>
-        </div>
-    `).join('');
-}
-
-function openTemplateModal() {
-    loadWechatTemplates();
-    document.getElementById('newTemplateName').value = '';
-    document.getElementById('newTemplateContent').value = '';
-    var modal = M.Modal.getInstance(document.getElementById('templateModal'));
-    modal.open();
-}
-
-async function addTemplate() {
-    const name = document.getElementById('newTemplateName').value.trim();
-    const content = document.getElementById('newTemplateContent').value.trim();
-
-    if (!name || !content) {
-        M.toast({html: '模板名称和内容不能为空', classes: 'rounded red'});
-        return;
-    }
-
-    try {
-        const res = await fetch('/api/wechat-reminder-templates', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({name: name, content_template: content})
-        });
-
-        if (res.ok) {
-            M.toast({html: '添加成功', classes: 'rounded'});
-            loadWechatTemplates();
-            document.getElementById('newTemplateName').value = '';
-            document.getElementById('newTemplateContent').value = '';
-        }
-    } catch (err) {
-        M.toast({html: '添加失败', classes: 'rounded red'});
-    }
-}
-
-async function deleteTemplate(templateId) {
-    if (!confirm('确定要删除此模板吗？')) return;
-
-    try {
-        const res = await fetch('/api/wechat-reminder-templates/' + templateId, {
-            method: 'DELETE'
-        });
-
-        if (res.ok) {
-            loadWechatTemplates();
-        }
-    } catch (err) {
-        M.toast({html: '删除失败', classes: 'rounded red'});
-    }
-}
-
 // ========== 督办提醒模块 ==========
 let supervisionAssigns = [];
 let supervisionDepts = [];
@@ -1375,8 +1101,14 @@ function showSupervisionTab(tabName) {
 // ========== 督办清单 ==========
 async function loadSupervisionAssigns() {
     try {
+        console.log('loadSupervisionAssigns called');
         const res = await fetch('/api/supervision/assignments');
+        if (!res.ok) throw new Error('API error: ' + res.status);
         supervisionAssigns = await res.json();
+        // 打印每个事项的 schedule 相关字段
+        supervisionAssigns.forEach((a, i) => {
+            console.log(`Item ${i} id=${a.id} task_name=${a.task_name} schedule_time=${a.schedule_time} schedule_status=${a.schedule_status}`);
+        });
         renderSupervisionAssigns();
     } catch (err) {
         console.error('加载督办清单失败:', err);
@@ -1385,27 +1117,45 @@ async function loadSupervisionAssigns() {
 
 function renderSupervisionAssigns() {
     const tbody = document.getElementById('supervisionList');
-    if (supervisionAssigns.length === 0) {
+
+    // 过滤掉已提醒的事项
+    const visibleAssigns = supervisionAssigns.filter(a => a.status !== 'reminded');
+
+    if (visibleAssigns.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-light);">暂无数据</td></tr>';
         return;
     }
-    const statusMap = {'pending': '待办', 'reminded': '已提醒', 'completed': '已完成'};
-    const statusClass = {'pending': 'status-pending', 'reminded': 'status-reminded', 'completed': 'status-completed'};
 
-    tbody.innerHTML = supervisionAssigns.map(a => `
+    tbody.innerHTML = visibleAssigns.map(a => {
+        // 判断提醒状态
+        let remindStatus = '';
+        let statusClass = '';
+        if (a.schedule_time && a.schedule_status === 'pending') {
+            remindStatus = '已定时';
+            statusClass = 'color: #ef4444; font-weight: 500;'; // 红色
+        } else {
+            remindStatus = '待提醒';
+            statusClass = 'color: #f59e0b; font-weight: 500;'; // 黄色
+        }
+
+        return `
         <tr>
             <td>${a.task_code}</td>
             <td>${a.task_name}</td>
             <td>${a.dept_name}</td>
             <td>${a.due_date}</td>
-            <td class="${statusClass[a.status] || ''}">${statusMap[a.status] || a.status}</td>
+            <td style="${statusClass}">${remindStatus}</td>
             <td>
-                <i class="material-icons orange-text" style="cursor:pointer; font-size:20px;" title="发送提醒" onclick="sendSupervisionReminder(${a.id})">send</i>
+                ${a.schedule_time && a.schedule_status === 'pending'
+                    ? `<i class="material-icons red-text" style="cursor:pointer; font-size:18px;" title="取消定时" onclick="cancelSchedule(${a.id})">schedule</i>`
+                    : `<i class="material-icons green-text" style="cursor:pointer; font-size:18px;" title="设置定时" onclick="setSchedule(${a.id})">schedule</i>`
+                }
+                <i class="material-icons orange-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="手动发送" onclick="sendSupervisionReminder(${a.id})">send</i>
                 <i class="material-icons blue-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="编辑" onclick="editSupervisionAssign(${a.id})">edit</i>
                 <i class="material-icons red-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="删除" onclick="deleteSupervisionAssign(${a.id})">delete</i>
             </td>
         </tr>
-    `).join('');
+    `}).join('');
 }
 
 function openSupervisionModal() {
@@ -1431,37 +1181,50 @@ function editSupervisionAssign(id) {
 }
 
 async function saveSupervisionAssign() {
-    const task_name = document.getElementById('supervisionTaskName').value.trim();
-    const dept_name = document.getElementById('supervisionDeptName').value.trim();
-    const due_date = document.getElementById('supervisionDueDate').value;
-    const remark = document.getElementById('supervisionRemark').value.trim();
+    console.log('saveSupervisionAssign called, editingSupervisionAssignId:', editingSupervisionAssignId);
+    try {
+        const task_name = document.getElementById('supervisionTaskName').value.trim();
+        const dept_name = document.getElementById('supervisionDeptName').value.trim();
+        const due_date = document.getElementById('supervisionDueDate').value;
+        const remark = document.getElementById('supervisionRemark').value.trim();
 
-    if (!task_name || !dept_name || !due_date) {
-        M.toast({html: '请填写事项名称、科室和截止日期', classes: 'rounded red'});
-        return;
+        if (!task_name || !dept_name || !due_date) {
+            M.toast({html: '请填写事项名称、科室和截止日期', classes: 'rounded red'});
+            return;
+        }
+
+        if (editingSupervisionAssignId) {
+            const res = await fetch('/api/supervision/assignments/' + editingSupervisionAssignId, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({task_name, dept_name, due_date, remark})
+            });
+            if (res.ok) {
+                M.toast({html: '保存成功', classes: 'rounded'});
+            } else {
+                const err = await res.json();
+                M.toast({html: '保存失败: ' + (err.error || ''), classes: 'rounded red'});
+                return;
+            }
+        } else {
+            // 自动生成编号：DB+日期+序号
+            const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            const count = supervisionAssigns.filter(a => a.task_code && a.task_code.startsWith('DB' + today)).length + 1;
+            const task_code = 'DB' + today + String(count).padStart(2, '0');
+
+            await fetch('/api/supervision/assignments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({task_code, task_name, dept_name, due_date, remark})
+            });
+        }
+
+        M.Modal.getInstance(document.getElementById('supervisionAssignModal')).close();
+        loadSupervisionAssigns();
+    } catch (e) {
+        console.error('保存错误:', e);
+        M.toast({html: '保存出错: ' + e.message, classes: 'rounded red'});
     }
-
-    if (editingSupervisionAssignId) {
-        await fetch('/api/supervision/assignments/' + editingSupervisionAssignId, {
-            method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({due_date, remark})
-        });
-    } else {
-        // 自动生成编号：DB+日期+序号
-        const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        const count = supervisionAssigns.filter(a => a.task_code && a.task_code.startsWith('DB' + today)).length + 1;
-        const task_code = 'DB' + today + String(count).padStart(2, '0');
-
-        await fetch('/api/supervision/assignments', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({task_code, task_name, dept_name, due_date, remark})
-        });
-    }
-
-    M.Modal.getInstance(document.getElementById('supervisionAssignModal')).close();
-    loadSupervisionAssigns();
 }
 
 async function deleteSupervisionAssign(id) {
@@ -1484,6 +1247,32 @@ async function sendSupervisionReminder(id) {
     const data = await res.json();
     M.toast({html: data.message || data.error || '发送完成', classes: res.ok ? 'rounded' : 'rounded red'});
     if (res.ok) setTimeout(loadSupervisionAssigns, 2000);
+}
+
+async function setSchedule(id) {
+    console.log('setSchedule called, id:', id);
+    if (!confirm('确定要设置定时发送吗？\n发送时间：截止日期前一天的中午12:30')) return;
+    const res = await fetch('/api/supervision/assignments/' + id + '/schedule', {method: 'POST'});
+    const data = await res.json();
+    if (res.ok) {
+        M.toast({html: data.schedule_time ? '已设置定时: ' + data.schedule_time : '设置成功', classes: 'rounded'});
+        loadSupervisionAssigns();
+    } else {
+        M.toast({html: '设置失败: ' + (data.error || ''), classes: 'rounded red'});
+    }
+}
+
+async function cancelSchedule(id) {
+    console.log('cancelSchedule called, id:', id);
+    if (!confirm('确定要取消定时发送吗？')) return;
+    const res = await fetch('/api/supervision/assignments/' + id + '/schedule', {method: 'DELETE'});
+    if (res.ok) {
+        M.toast({html: '已取消定时', classes: 'rounded'});
+        loadSupervisionAssigns();
+    } else {
+        const data = await res.json();
+        M.toast({html: '取消失败: ' + (data.error || ''), classes: 'rounded red'});
+    }
 }
 
 // ========== 科室映射 ==========
