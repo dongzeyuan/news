@@ -4,11 +4,16 @@ import sys
 import os
 import threading
 import json
+
+# 统一路径配置
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'scripts'))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from paths import setup_sys_path
+
+# 设置系统路径（避免重复添加）
+setup_sys_path()
 
 from flask import Blueprint, jsonify, request
-from db_helper import (
+from database import (
     get_db,
     get_db_dict,
     create_department, list_departments, update_department, delete_department,
@@ -35,7 +40,7 @@ supervision_bp = Blueprint('supervision', __name__)
 
 
 # ========== 分配管理 API ==========
-@supervision_bp.route('/api/supervision/assignments', methods=['GET', 'POST'])
+@supervision_bp.route('/supervision/assignments', methods=['GET', 'POST'])
 @validate_json_schema(SUPERVISION_ASSIGNMENT_SCHEMA)
 def get_or_create_assignment():
     """获取或创建分配"""
@@ -60,7 +65,7 @@ def get_or_create_assignment():
         return jsonify({'id': new_id}), 201
 
 
-@supervision_bp.route('/api/supervision/assignments/<int:assignment_id>', methods=['PUT', 'DELETE'])
+@supervision_bp.route('/supervision/assignments/<int:assignment_id>', methods=['PUT', 'DELETE'])
 def handle_assignment(assignment_id):
     """更新或删除分配"""
     if request.method == 'PUT':
@@ -120,7 +125,7 @@ def handle_assignment(assignment_id):
 
 
 # ========== 定时任务管理 ==========
-@supervision_bp.route('/api/supervision/assignments/<int:assignment_id>/schedule', methods=['POST'])
+@supervision_bp.route('/supervision/assignments/<int:assignment_id>/schedule', methods=['POST'])
 def set_schedule(assignment_id):
     """设置定时发送"""
     from datetime import datetime, timedelta
@@ -138,7 +143,7 @@ def set_schedule(assignment_id):
     return jsonify({'status': 'ok', 'schedule_time': schedule_time})
 
 
-@supervision_bp.route('/api/supervision/assignments/<int:assignment_id>/schedule', methods=['DELETE'])
+@supervision_bp.route('/supervision/assignments/<int:assignment_id>/schedule', methods=['DELETE'])
 def cancel_schedule(assignment_id):
     """取消定时发送"""
     with get_db_dict() as conn:
@@ -148,7 +153,7 @@ def cancel_schedule(assignment_id):
 
 
     # ========== 科室管理 ==========
-@supervision_bp.route('/api/supervision/departments', methods=['GET', 'POST'])
+@supervision_bp.route('/supervision/departments', methods=['GET', 'POST'])
 @validate_json_schema(DEPARTMENT_SCHEMA)
 def get_or_create_department():
     """获取或创建科室"""
@@ -166,7 +171,7 @@ def get_or_create_department():
         return jsonify({'id': new_id, 'dept_name': dept_name, 'wechat_name': wechat_name}), 201
 
 
-@supervision_bp.route('/api/supervision/departments/<int:dept_id>', methods=['PUT', 'DELETE'])
+@supervision_bp.route('/supervision/departments/<int:dept_id>', methods=['PUT', 'DELETE'])
 def handle_department(dept_id):
     """更新或删除科室"""
     if request.method == 'PUT':
@@ -190,7 +195,7 @@ def handle_department(dept_id):
 
 
 # ========== 今日提醒 ==========
-@supervision_bp.route('/api/supervision/pending', methods=['GET'])
+@supervision_bp.route('/supervision/pending', methods=['GET'])
 def get_pending():
     """获取今日待提醒"""
     assignments = get_due_today_assignments()
@@ -198,7 +203,7 @@ def get_pending():
 
 
 # ========== 手动触发发送 ==========
-@supervision_bp.route('/api/supervision/send-now', methods=['POST'])
+@supervision_bp.route('/supervision/send-now', methods=['POST'])
 def send_daily_reminder():
     """手动触发发送今日提醒"""
     def do_send():
@@ -239,7 +244,7 @@ def send_daily_reminder():
 
 
 # ========== 单独发送 ==========
-@supervision_bp.route('/api/supervision/send-one/<int:assignment_id>', methods=['POST'])
+@supervision_bp.route('/supervision/send-one/<int:assignment_id>', methods=['POST'])
 def send_single_reminder(assignment_id):
     """单独发送某项提醒"""
     assignment = get_assignment_with_wechat(assignment_id)
@@ -263,7 +268,7 @@ def send_single_reminder(assignment_id):
 
 
 # ========== 日志查询 ==========
-@supervision_bp.route('/api/supervision/logs', methods=['GET'])
+@supervision_bp.route('/supervision/logs', methods=['GET'])
 def get_logs():
     """获取发送日志"""
     logs = list_reminder_logs()

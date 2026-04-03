@@ -31,6 +31,34 @@ def validate_date(date_str, date_format=None):
         return False
 
 
+def extract_date(date_str, output_format='%Y-%m-%d'):
+    """
+    从字符串中提取标准日期
+    
+    Args:
+        date_str: 日期字符串（可能包含其他文本）
+        output_format: 输出日期格式
+    
+    Returns:
+        str: 提取的日期字符串，如果未找到则返回空字符串
+    """
+    if not date_str:
+        return ''
+    
+    import re
+    # 匹配YYYY-MM-DD或YYYY.MM.DD格式
+    match = re.search(r'\d{4}[-.]\d{2}[-.]\d{2}', date_str)
+    if match:
+        date_found = match.group().replace('.', '-')
+        try:
+            # 验证并格式化日期
+            dt = datetime.strptime(date_found, '%Y-%m-%d')
+            return dt.strftime(output_format)
+        except ValueError:
+            return ''
+    return ''
+
+
 def validate_datetime(datetime_str, datetime_format=None):
     """
     验证日期时间格式

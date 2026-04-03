@@ -1,18 +1,22 @@
-#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """修复后的 tasks.py"""
 import sys
 import os
+
+# 统一路径配置
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'scripts'))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from paths import setup_sys_path
+
+# 设置系统路径（避免重复添加）
+setup_sys_path()
 
 from flask import Blueprint, jsonify, request
-from db_helper import get_db
+from database import get_db
 
 # 创建蓝图
 tasks_bp = Blueprint('tasks', __name__)
 
-@tasks_bp.route('/api/key_tasks', methods=['GET', 'POST'])
+@tasks_bp.route('/key_tasks', methods=['GET', 'POST'])
 def key_tasks():
     """获取或创建重点工作"""
     with get_db() as conn:
@@ -43,7 +47,7 @@ def key_tasks():
             new_id = cursor.lastrowid
             return jsonify({'id': new_id, 'name': name}), 201
 
-@tasks_bp.route('/api/key_tasks/<int:task_id>', methods=['PUT', 'DELETE'])
+@tasks_bp.route('/key_tasks/<int:task_id>', methods=['PUT', 'DELETE'])
 def key_task_detail(task_id):
     """更新或删除重点工作"""
     with get_db() as conn:
@@ -67,7 +71,7 @@ def key_task_detail(task_id):
             conn.commit()
             return jsonify({'status': 'ok'})
 
-@tasks_bp.route('/api/task_tags', methods=['GET', 'POST'])
+@tasks_bp.route('/task_tags', methods=['GET', 'POST'])
 def task_tags():
     """获取或创建任务标签"""
     with get_db() as conn:
@@ -87,7 +91,7 @@ def task_tags():
             new_id = cursor.lastrowid
             return jsonify({'id': new_id, 'name': name, 'color': color}), 201
 
-@tasks_bp.route('/api/task_tags/<int:tag_id>', methods=['DELETE'])
+@tasks_bp.route('/task_tags/<int:tag_id>', methods=['DELETE'])
 def delete_task_tag(tag_id):
     """删除任务标签"""
     with get_db() as conn:

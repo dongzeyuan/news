@@ -6,23 +6,24 @@ import logging
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# 添加项目根目录到路径，便于导入 fetcher
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, BASE_DIR)
+# 统一路径配置
+from paths import setup_sys_path, PROJECT_ROOT, CONFIG_DIR
+from logging_config import setup_logging, get_logger
+from config_loader import get_config
 
-from scripts.fetcher import ProvinceFetcher
-from scripts.config_loader import get_config
+# 设置系统路径（避免重复添加）
+setup_sys_path()
+
+from fetcher import ProvinceFetcher
 
 # ========== 加载配置 ==========
-CONFIG_PATH = os.path.join(BASE_DIR, 'config', 'provinces.json')
+CONFIG_PATH = os.path.join(CONFIG_DIR, 'provinces.json')
 
 # 从统一配置加载参数
 fetcher_config = get_config('fetcher', {})
 database_config = get_config('database', {})
-logging_config = get_config('logging', {})
 
-DB_PATH = os.path.join(BASE_DIR, database_config.get('path', 'data/news.db'))
-LOG_FILE = os.path.join(BASE_DIR, 'logs', 'fetcher.log')
+DB_PATH = os.path.join(PROJECT_ROOT, database_config.get('path', 'data/news.db'))
 MAX_WORKERS = fetcher_config.get('concurrent_requests', 5)
 MAX_RETRIES = fetcher_config.get('max_retries', 3)
 RETRY_DELAY = fetcher_config.get('retry_delay', 5)
@@ -30,26 +31,12 @@ TIMEOUT = fetcher_config.get('timeout', 30)
 USER_AGENT = fetcher_config.get('user_agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
 # =============================
 
-def setup_logging():
-    """配置日志，同时输出到文件和控制台"""
-    logger = logging.getLogger()
-    logger.setLevel(logging.INFO)
-
-    # 文件处理器
-    fh = logging.FileHandler(LOG_FILE, encoding='utf-8')
-    fh.setLevel(logging.INFO)
-
-    # 控制台处理器
-    ch = logging.StreamHandler()
-    ch.setLevel(logging.INFO)
-
-    # 格式化
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    fh.setFormatter(formatter)
-    ch.setFormatter(formatter)
-
-    logger.addHandler(fh)
-    logger.addHandler(ch)
+# 初始化日志系统
+app_name = get_config('app.name', 'province_news')
+log_level = get_config('logging.log_level', 'INFO')
+console_output = get_config('logging.console_output', True)
+setup_logging(app_name=f'{app_name}_fetcher', log_level=log_level, console_output=console_output)
+logger = get_logger(__name__)
 
 def init_database(db_path):
     """确保数据库和表存在（自动创建目录）"""
@@ -127,9 +114,6 @@ def fetch_province(province_name, config, db_path):
         return province_name, 0
 
 def main():
-    setup_logging()
-    logger = logging.getLogger(__name__)
-
     # 初始化数据库
     init_database(DB_PATH)
 

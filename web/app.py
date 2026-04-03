@@ -7,10 +7,14 @@ import threading
 import time
 import sys
 
-# 统一日志配置
+# 统一路径配置
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'scripts'))
+from paths import setup_sys_path, PROJECT_ROOT
 from logging_config import setup_logging, get_logger
 from config_loader import get_config
+
+# 设置系统路径（避免重复添加）
+setup_sys_path()
 
 # 初始化日志系统
 app_name = get_config('app.name', 'province_news')
@@ -25,22 +29,19 @@ SCHEDULER_MINUTE = get_config('scheduler.minute', 30)
 CHECK_START = get_config('scheduler.check_window_start', 20)
 CHECK_END = get_config('scheduler.check_window_end', 40)
 
-# 添加scripts目录到路径
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'scripts'))
-
 from flask import Flask, render_template, jsonify, send_file, request
-from db_helper import (
+from database import (
     fetch_homepage_news,
     get_recent_news_count,
     init_db_tables,
     init_supervision_tables
 )
+from validators import extract_date
 
-# 项目根目录
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
-sys.path.insert(0, os.path.join(BASE_DIR, 'web'))  # 添加web目录以便导入api模块
-LOG_FILE = os.path.join(BASE_DIR, 'web_fetch.log')
+# 从配置读取日志文件路径
+LOG_FILE = get_config('logging.web_log_file', 'web_fetch.log')
+if not os.path.isabs(LOG_FILE):
+    LOG_FILE = os.path.join(PROJECT_ROOT, LOG_FILE)
 
 app = Flask(__name__)
 
@@ -55,15 +56,6 @@ fetch_status = {
 
 # 固定的大区顺序
 REGION_ORDER = get_config('web.region_order', ['华东地区', '西南地区', '华北地区', '华南地区', '华中地区', '东北地区', '西北地区'])
-
-def clean_date(date_str):
-    """提取标准日期 YYYY-MM-DD"""
-    if not date_str:
-        return ''
-    match = re.search(r'\d{4}[-.]\d{2}[-.]\d{2}', date_str)
-    if match:
-        return match.group().replace('.', '-')
-    return ''
 
 def run_fetch_task():
     """后台执行抓取任务"""
@@ -98,7 +90,7 @@ def index():
     provinces_info = []
     for row in rows:
         item = row
-        item['publish_date'] = clean_date(item.get('publish_date'))
+        item['publish_date'] = extract_date(item.get('publish_date'))
         item['id'] = row['id']
         province = item['province']
         if province not in province_news:
@@ -175,10 +167,13 @@ def config_api(filename):
 # ========== 注册蓝图 ==========
 from api import topics_bp, todos_bp, tasks_bp, supervision_bp
 
-app.register_blueprint(topics_bp, url_prefix='')
-app.register_blueprint(todos_bp, url_prefix='')
-app.register_blueprint(tasks_bp, url_prefix='')
-app.register_blueprint(supervision_bp, url_prefix='')
+# 统一API路由前缀
+API_PREFIX = '/api'
+
+app.register_blueprint(topics_bp, url_prefix=API_PREFIX)
+app.register_blueprint(todos_bp, url_prefix=API_PREFIX)
+app.register_blueprint(tasks_bp, url_prefix=API_PREFIX)
+app.register_blueprint(supervision_bp, url_prefix=API_PREFIX)
 
 # 启动时初始化数据库
 init_db_tables()
@@ -187,7 +182,7 @@ init_supervision_tables()
 # 启动定时任务调度器
 def send_scheduled_reminders():
     """检查并发送已到期的定时提醒"""
-    from db_helper import get_pending_scheduled, update_assignment, mark_as_reminded
+    from database import get_pending_scheduled, update_assignment, mark_as_reminded
     from wechat_helper import send_to_wechat, build_reminder_message
 
     assignments = get_pending_scheduled()

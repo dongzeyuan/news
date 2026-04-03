@@ -2,16 +2,21 @@
 """待办/指令集锦 API 蓝图"""
 import sys
 import os
+
+# 统一路径配置
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'scripts'))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from paths import setup_sys_path
+
+# 设置系统路径（避免重复添加）
+setup_sys_path()
 
 from flask import Blueprint, jsonify, request
-from db_helper import get_db
+from database import get_db
 
 # 创建蓝图
 todos_bp = Blueprint('todos', __name__)
 
-@todos_bp.route('/api/todos', methods=['GET', 'POST'])
+@todos_bp.route('/todos', methods=['GET', 'POST'])
 def todos():
     """获取或创建待办事项"""
     with get_db() as conn:
@@ -32,7 +37,7 @@ def todos():
             new_id = cursor.lastrowid
             return jsonify({'id': new_id, 'content': content, 'status': 0}), 201
 
-@todos_bp.route('/api/todos/<int:todo_id>', methods=['PUT'])
+@todos_bp.route('/todos/<int:todo_id>', methods=['PUT'])
 def update_todo(todo_id):
     """更新待办事项"""
     with get_db() as conn:
@@ -53,7 +58,7 @@ def update_todo(todo_id):
         conn.commit()
         return jsonify({'status': 'ok'})
 
-@todos_bp.route('/api/todos/<int:todo_id>', methods=['DELETE'])
+@todos_bp.route('/todos/<int:todo_id>', methods=['DELETE'])
 def delete_todo(todo_id):
     """删除待办事项"""
     with get_db() as conn:
@@ -62,7 +67,7 @@ def delete_todo(todo_id):
         return jsonify({'status': 'ok'})
 
     # ========== 助手指令 API ==========
-@todos_bp.route('/api/prompts', methods=['GET', 'POST'])
+@todos_bp.route('/prompts', methods=['GET', 'POST'])
 def prompts():
     """获取或创建指令"""
     with get_db() as conn:
@@ -80,7 +85,7 @@ def prompts():
             new_id = cursor.lastrowid
             return jsonify({'id': new_id, 'name': name, 'content': content}), 201
 
-@todos_bp.route('/api/prompts/<int:prompt_id>', methods=['PUT', 'DELETE'])
+@todos_bp.route('/prompts/<int:prompt_id>', methods=['PUT', 'DELETE'])
 def prompt_detail(prompt_id):
     """更新或删除指令"""
     with get_db() as conn:

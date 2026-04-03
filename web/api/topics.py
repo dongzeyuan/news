@@ -2,17 +2,22 @@
 """报送要点 API 蓝图"""
 import sys
 import os
+
+# 统一路径配置
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'scripts'))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from paths import setup_sys_path
+
+# 设置系统路径（避免重复添加）
+setup_sys_path()
 
 from flask import Blueprint, jsonify, request, send_file
-from db_helper import get_db
+from database import get_db
 from word_generator import generate_report
 
 # 创建蓝图
 topics_bp = Blueprint('topics', __name__)
 
-@topics_bp.route('/api/topics', methods=['GET', 'POST'])
+@topics_bp.route('/topics', methods=['GET', 'POST'])
 def api_topics():
     """获取或创建报送要点"""
     with get_db() as conn:
@@ -29,7 +34,7 @@ def api_topics():
             new_id = cursor.lastrowid
             return jsonify({'id': new_id}), 201
 
-@topics_bp.route('/api/topics/<int:topic_id>/news', methods=['GET', 'POST', 'DELETE'])
+@topics_bp.route('/topics/<int:topic_id>/news', methods=['GET', 'POST', 'DELETE'])
 def topic_news_handler(topic_id):
     """获取/添加/删除要点的新闻"""
     with get_db() as conn:
@@ -61,7 +66,7 @@ def topic_news_handler(topic_id):
         else:
             return jsonify({'error': 'Method not allowed'}), 405
 
-@topics_bp.route('/api/topics/<int:topic_id>', methods=['PUT', 'DELETE'])
+@topics_bp.route('/topics/<int:topic_id>', methods=['PUT', 'DELETE'])
 def topic_detail(topic_id):
     """更新或删除报送要点"""
     with get_db() as conn:
@@ -79,7 +84,7 @@ def topic_detail(topic_id):
             conn.commit()
             return jsonify({'status': 'ok'})
 
-@topics_bp.route('/api/add_news_to_topic', methods=['POST'])
+@topics_bp.route('/add_news_to_topic', methods=['POST'])
 def add_news_to_topic():
     """添加新闻到要点"""
     data = request.json
@@ -108,7 +113,7 @@ def add_news_to_topic():
 
         return jsonify({'status': 'ok', 'topic_id': topic_id}), 200
 
-@topics_bp.route('/api/export_word', methods=['POST'])
+@topics_bp.route('/export_word', methods=['POST'])
 def export_word():
     """导出Word文档"""
     data = request.json
