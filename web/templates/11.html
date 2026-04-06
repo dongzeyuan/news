@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>53°Lab | 数字化终端精致版</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* 精致护眼配色方案 */
+            --bg-eye: #fdf6e3;      /* 全局米色背景 */
+            --card-bg: #f5f0e1;     /* 卡片浅色背景 */
+            --item-bg: #ffffff;     /* 内容块纯白 */
+            --primary: #8b4513;     /* 品牌棕色 */
+            --border: #e6dfcf;      /* 细腻线条色 */
+            --text-main: #2c2c2c;   /* 深灰主文字 */
+            --text-sub: #666159;    /* 次要辅助文字 */
+            --radius: 8px;
+            --spacing: 24px;        /* 统一间距尺度 */
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            background-color: var(--bg-eye);
+            font-family: "Noto Serif SC", serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 顶部导航 */
+        .header {
+            height: 64px;
+            background: #fff;
+            border-bottom: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* 主布局容器：修复超宽和边距 */
+        .main-layout {
+            display: grid;
+            /* 严格执行 15% : 35% : 50% 的比例（近似值） */
+            grid-template-columns: 18% 34% 48%; 
+            gap: var(--spacing);
+            padding: var(--spacing);
+            /* 关键点：限制最大宽度并居中，确保左右边距一致 */
+            max-width: 1650px; 
+            margin: 0 auto;
+        }
+
+        /* 宽幅模块：自动跨越中、右两列 */
+        .wide-area {
+            grid-column: 2 / 4;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing);
+        }
+
+        /* 精致卡片容器 */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.4);
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body { padding: 20px; }
+
+        /* 内容条目 */
+        .list-item {
+            background: var(--item-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .list-item:hover { border-color: var(--primary); background: #fffcf5; }
+
+        /* --- 纵向时间轴核心代码 --- */
+        .v-timeline {
+            position: relative;
+            padding-left: 28px;
+            margin-top: 15px;
+        }
+
+        /* 贯穿始终的垂直线 */
+        .v-timeline::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .v-node {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .v-node-dot {
+            position: absolute;
+            left: -29px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            background: var(--border);
+            border-radius: 50%;
+            border: 2.5px solid #fff;
+            z-index: 2;
+        }
+
+        .v-node.active .v-node-dot {
+            background: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+        }
+
+        .v-node-content {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 进度条 */
+        .progress-container { margin: 15px 0 25px 0; }
+        .progress-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; }
+        .progress-bar { height: 10px; background: #e6dfcf; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); border-radius: 5px; }
+
+        /* 交互按钮 */
+        .btn-action {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-action:hover { opacity: 0.9; }
+
+        /* 表格样式 */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th { text-align: left; padding: 10px; font-size: 15px; color: var(--text-sub); border-bottom: 2px solid var(--border); }
+        .data-table td { padding: 12px 10px; border-bottom: 1px solid var(--border); background: #fff; }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div style="font-size: 22px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px;">
+        <i class="material-icons">account_balance</i> 53°Lab 数字化协同终端
+    </div>
+    <div id="date-display" style="color: var(--text-sub); font-size: 15px;"></div>
+</header>
+
+<main class="main-layout">
+    
+    <div class="col-side">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><i class="material-icons">folder_open</i> 信息助手</span>
+            </div>
+            <div class="card-body">
+                <div class="list-item"><span>道路运输意见稿</span><i class="material-icons" style="font-size:18px; color:var(--text-sub)">download</i></div>
+                <div class="list-item"><span>季度转型通报单</span><i class="material-icons" style="font-size:18px; color:var(--text-sub)">download</i></div>
+                <button class="btn-action" style="width:100%; justify-content: center; margin-top: 5px;">导出 Word 简报</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+                <span class="card-title"><i class="material-icons">auto_fix_high</i> 指令集锦</span>
+            </div>
+            <div class="card-body">
+                <div class="list-item" style="font-size: 15px;">生成今日简报模板</div>
+                <div class="list-item" style="font-size: 15px;">拟定公文批复文稿</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-center">
+        <div class="card" style="min-height: 400px;">
+            <div class="card-header">
+                <span class="card-title"><i class="material-icons">fact_check</i> 任务清单</span>
+                <i class="material-icons" style="color:var(--text-sub); cursor:pointer;">add_circle_outline</i>
+            </div>
+            <div class="card-body">
+                <div class="list-item">
+                    <label style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" style="width:18px; height:18px;"> 签批系统等级保护报告
+                    </label>
+                </div>
+                <div class="list-item">
+                    <label style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" style="width:18px; height:18px;"> 准备视频会议发言稿
+                    </label>
+                </div>
+                <div class="list-item">
+                    <label style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" style="width:18px; height:18px;"> 核对专项资金预算表
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-right">
+        <div class="card" style="min-height: 400px;">
+            <div class="card-header">
+                <span class="card-title"><i class="material-icons">notification_important</i> 督办提醒清单</span>
+                <button class="btn-action" style="font-size: 12px; padding: 4px 8px;">一键微信提醒</button>
+            </div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th width="50%">事项名称</th>
+                            <th>科室</th>
+                            <th>截止日期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>智慧路网一体化建设推进</td>
+                            <td>基建管理处</td>
+                            <td>2024-04-10</td>
+                        </tr>
+                        <tr>
+                            <td>农村客运“货运邮”试点</td>
+                            <td>运输管理处</td>
+                            <td>2024-04-15</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="wide-area">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><i class="material-icons">rss_feed</i> 各省动态情报</span>
+            </div>
+            <div class="card-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="list-item" style="flex-direction: column; align-items: flex-start;">
+                    <strong style="margin-bottom: 5px;">江苏：启动内河航道整治专项督查</strong>
+                    <div style="font-size: 13px; color: var(--text-sub);">来源：省交通厅 · 2小时前</div>
+                </div>
+                <div class="list-item" style="flex-direction: column; align-items: flex-start;">
+                    <strong style="margin-bottom: 5px;">广东：深中通道进入最后验收阶段</strong>
+                    <div style="font-size: 13px; color: var(--text-sub);">来源：南方网 · 5小时前</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><i class="material-icons">analytics</i> 年度重点工作追踪</span>
+            </div>
+            <div class="card-body">
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span style="font-size: 20px;">全省智慧路网监控平台软硬件一体化建设</span>
+                        <span style="font-size: 24px; color: var(--primary);">75%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                </div>
+
+                <div class="v-timeline">
+                    <div class="v-node active">
+                        <div class="v-node-dot"></div>
+                        <div class="v-node-content">
+                            <span><b>阶段一：</b>方案评审与内部立项</span>
+                            <small style="color: var(--text-sub);">已完成 (03-10)</small>
+                        </div>
+                    </div>
+                    <div class="v-node active">
+                        <div class="v-node-dot"></div>
+                        <div class="v-node-content">
+                            <span><b>阶段二：</b>公开招标与评标结果公示</span>
+                            <small style="color: var(--text-sub);">已完成 (03-25)</small>
+                        </div>
+                    </div>
+                    <div class="v-node active">
+                        <div class="v-node-dot"></div>
+                        <div class="v-node-content">
+                            <span><b>阶段三：</b>软硬件采购及设备进场</span>
+                            <small style="color: var(--primary); font-weight: 700;">进行中...</small>
+                        </div>
+                    </div>
+                    <div class="v-node">
+                        <div class="v-node-dot"></div>
+                        <div class="v-node-content">
+                            <span><b>阶段四：</b>系统集成调试与整体验收</span>
+                            <small style="color: var(--text-sub);">预计 (04-30)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // 时间显示脚本
+    function updateDate() {
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('date-display').innerText = now.toLocaleDateString('zh-CN', options);
+    }
+    updateDate();
+</script>
+
+</body>
+</html>

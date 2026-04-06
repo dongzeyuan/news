@@ -69,7 +69,7 @@ function renderNewsList() {
         return;
     }
     let html = `
-        <table class="highlight" style="font-size: 0.85rem;">
+        <table class="highlight news-table" style="font-size: 0.85rem;">
             <thead>
                  <tr><th style="padding: 10px;">情报摘要</th><th width="95" style="padding: 10px;">日期</th><th width="75" style="padding: 10px;">操作</th></tr>
             </thead>
@@ -78,10 +78,14 @@ function renderNewsList() {
     displayList.forEach(item => {
         const escapedTitle = item.title.replace(/'/g, "\\'");
         html += `
-             <tr style="line-height: 1.8;">
+             <tr class="news-table-row" style="line-height: 1.8;">
                 <td style="padding: 8px 10px;"><a href="${item.url}" target="_blank" style="color: var(--color-link);">${item.title}</a></td>
                 <td class="grey-text" style="padding: 8px 10px; font-size: 0.8rem;">${item.publish_date}</td>
-                <td style="padding: 8px 10px;"><i class="material-icons small blue-text" style="cursor:pointer; font-size: 20px;" onclick="addToTopic(${item.id}, '${escapedTitle}')">bookmark_add</i></td>
+                <td style="padding: 8px 10px;">
+                    <div class="news-table-btns" style="opacity: 0; transition: opacity 0.2s ease;">
+                        <i class="material-icons small blue-text" style="cursor:pointer; font-size: 20px;" onclick="addToTopic(${item.id}, '${escapedTitle}')" title="添加到要点">bookmark_add</i>
+                    </div>
+                </td>
              </tr>
         `;
     });
@@ -172,11 +176,11 @@ function renderTopics() {
         container.innerHTML = '<p style="color: var(--text-light); text-align: center;">暂无报送要点</p>';
         return;
     }
-    container.innerHTML = topicsData.map(t => `
-        <div class="prompt-chip">
+        container.innerHTML = topicsData.map(t => `
+        <div class="prompt-chip" role="button" tabindex="0" aria-label="信息助手: ${t.title}" onkeydown="if(event.key==='Enter'||event.key===' ') viewTopicNews(${t.id})">
             <span onclick="viewTopicNews(${t.id})">${t.title}</span>
             <div class="list-btns">
-                <i class="material-icons red-text" onclick="deleteTopic(${t.id})">delete</i>
+                <i class="material-icons red-text" onclick="deleteTopic(${t.id})" aria-label="删除要点: ${t.title}" role="button" tabindex="0">delete</i>
             </div>
         </div>
     `).join('');
@@ -392,11 +396,11 @@ async function loadPrompts() {
 
 function renderPrompts() {
     document.getElementById('promptGrid').innerHTML = promptData.map(p => `
-        <div class="prompt-chip">
+        <div class="prompt-chip" role="button" tabindex="0" aria-label="指令: ${p.name}" onkeydown="if(event.key==='Enter'||event.key===' ') copyPrompt(${p.id})">
             <span onclick="copyPrompt(${p.id})">${p.name}</span>
             <div class="list-btns">
-                <i class="material-icons blue-text" onclick="editPrompt(${p.id})">edit</i>
-                <i class="material-icons red-text" onclick="deletePrompt(${p.id})">delete</i>
+                <i class="material-icons blue-text" onclick="editPrompt(${p.id})" aria-label="编辑指令: ${p.name}" role="button" tabindex="0">edit</i>
+                <i class="material-icons red-text" onclick="deletePrompt(${p.id})" aria-label="删除指令: ${p.name}" role="button" tabindex="0">delete</i>
             </div>
         </div>
     `).join('');
@@ -1139,20 +1143,22 @@ function renderSupervisionAssigns() {
         }
 
         return `
-        <tr>
+        <tr class="supervision-table-row">
             <td>${a.task_code}</td>
             <td>${a.task_name}</td>
             <td>${a.dept_name}</td>
             <td>${a.due_date}</td>
             <td style="${statusClass}">${remindStatus}</td>
             <td>
-                ${a.schedule_time && a.schedule_status === 'pending'
-                    ? `<i class="material-icons red-text" style="cursor:pointer; font-size:18px;" title="取消定时" onclick="cancelSchedule(${a.id})">schedule</i>`
-                    : `<i class="material-icons green-text" style="cursor:pointer; font-size:18px;" title="设置定时" onclick="setSchedule(${a.id})">schedule</i>`
-                }
-                <i class="material-icons orange-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="手动发送" onclick="sendSupervisionReminder(${a.id})">send</i>
-                <i class="material-icons blue-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="编辑" onclick="editSupervisionAssign(${a.id})">edit</i>
-                <i class="material-icons red-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="删除" onclick="deleteSupervisionAssign(${a.id})">delete</i>
+                <div class="supervision-table-btns" style="opacity: 0; transition: opacity 0.2s ease;">
+                    ${a.schedule_time && a.schedule_status === 'pending'
+                        ? `<i class="material-icons red-text" style="cursor:pointer; font-size:18px;" title="取消定时" onclick="cancelSchedule(${a.id})">schedule</i>`
+                        : `<i class="material-icons green-text" style="cursor:pointer; font-size:18px;" title="设置定时" onclick="setSchedule(${a.id})">schedule</i>`
+                    }
+                    <i class="material-icons orange-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="手动发送" onclick="sendSupervisionReminder(${a.id})">send</i>
+                    <i class="material-icons blue-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="编辑" onclick="editSupervisionAssign(${a.id})">edit</i>
+                    <i class="material-icons red-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="删除" onclick="deleteSupervisionAssign(${a.id})">delete</i>
+                </div>
             </td>
         </tr>
     `}).join('');
@@ -1293,12 +1299,14 @@ function renderSupervisionDepts() {
         return;
     }
     tbody.innerHTML = supervisionDepts.map(d => `
-        <tr>
+        <tr class="supervision-table-row">
             <td>${d.dept_name}</td>
             <td>${d.wechat_name}</td>
             <td>
-                <i class="material-icons blue-text" style="cursor:pointer; font-size:20px;" title="编辑" onclick="editSupervisionDept(${d.id})">edit</i>
-                <i class="material-icons red-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="删除" onclick="deleteSupervisionDept(${d.id})">delete</i>
+                <div class="supervision-table-btns" style="opacity: 0; transition: opacity 0.2s ease;">
+                    <i class="material-icons blue-text" style="cursor:pointer; font-size:20px;" title="编辑" onclick="editSupervisionDept(${d.id})">edit</i>
+                    <i class="material-icons red-text" style="cursor:pointer; font-size:20px; margin-left:8px;" title="删除" onclick="deleteSupervisionDept(${d.id})">delete</i>
+                </div>
             </td>
         </tr>
     `).join('');

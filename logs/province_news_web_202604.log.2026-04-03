@@ -1,0 +1,102 @@
+2026-04-03 08:25:07 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 08:25:07 - db_pool - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 08:25:07 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 08:25:07 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 08:25:07 - db_pool - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 08:25:07 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 08:25:07 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 09:33:31 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:33:32 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:33:32 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:33:32 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:33:32 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:33:32 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:33:32 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 09:44:16 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:44:44 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:44:44 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:44:44 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:44:44 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:44:44 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:44:44 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:44:44 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 09:46:46 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:46:46 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:46:46 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:46:46 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:46:46 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:46:46 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:46:46 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 09:47:03 - __main__ - ERROR - 抓取任务异常
+Traceback (most recent call last):
+  File "D:\Dev\projects\province_news\web\app.py", line 69, in run_fetch_task
+    import run_fetcher
+  File "D:\Dev\projects\province_news\scripts\run_fetcher.py", line 17, in <module>
+    from scripts.fetcher import ProvinceFetcher
+ModuleNotFoundError: No module named 'scripts'
+2026-04-03 09:48:19 - __main__ - ERROR - 抓取任务异常
+Traceback (most recent call last):
+  File "D:\Dev\projects\province_news\web\app.py", line 69, in run_fetch_task
+    import run_fetcher
+  File "D:\Dev\projects\province_news\scripts\run_fetcher.py", line 17, in <module>
+    from scripts.fetcher import ProvinceFetcher
+ModuleNotFoundError: No module named 'scripts'
+2026-04-03 09:49:15 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:49:15 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:49:15 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:49:15 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 09:49:15 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 09:49:15 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 09:49:15 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 09:49:15 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 11:29:22 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 11:31:04 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 11:31:04 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 11:31:04 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 11:31:04 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 11:31:05 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 11:31:05 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 11:31:05 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 11:39:44 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 11:39:44 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 11:39:44 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 11:39:44 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 11:39:44 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 11:39:44 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 11:39:44 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 12:10:50 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 12:10:51 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 12:10:51 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 12:10:51 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 12:10:51 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 12:10:51 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 12:10:51 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 12:10:55 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 12:10:55 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 12:10:55 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 12:10:55 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 12:10:56 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 12:10:56 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 12:10:56 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 14:33:04 - root - INFO - 日志系统初始化完成，日志文件: d:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 14:34:42 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 14:34:43 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 14:34:43 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 14:34:43 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 14:34:43 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 14:34:43 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 14:34:43 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 14:38:23 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 14:38:23 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 14:38:23 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 14:38:23 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 14:38:23 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 14:38:23 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 14:38:23 - werkzeug - WARNING -  * Debugger is active!
+2026-04-03 17:39:53 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 17:39:54 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 17:39:54 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 17:39:54 - root - INFO - 日志系统初始化完成，日志文件: D:\Dev\projects\province_news\logs\province_news_web_202604.log, 日志级别: 20
+2026-04-03 17:39:55 - database - INFO - 数据库连接池初始化完成，路径: D:\Dev\projects\province_news\data/news.db, 最大连接数: 20
+2026-04-03 17:39:55 - __main__ - INFO - 备用定时任务调度器已启动（每天12:30，检查窗口20-40每分钟）
+2026-04-03 17:39:55 - werkzeug - WARNING -  * Debugger is active!

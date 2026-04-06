@@ -3,404 +3,397 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>53°Lab</title>
+    <title>53°Lab | 数字化协同终端</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/index.css">
 </head>
 <body>
 
-<div class="top-bar"></div>
+<!-- 顶部导航栏 -->
+<header class="header">
+    <div class="header-title">
+        <i class="material-icons">account_balance</i>
+        53°Lab 数字化协同终端
+    </div>
+    <div class="header-date" id="dateDisplay"></div>
+</header>
 
-<div class="main-container">
-    <div class="row equal-height-row">
-        <div class="col s12 m6 equal-height-col">
-            <div class="card fixed-height">
-                <div class="card-content">
-                    <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">folder_special</i>信息助手</h2>
-                        <div class="expandable-input-group" id="topicInputGroup">
-                            <div class="action-btn-circle" onclick="openExportModal()" title="导出Word">
-                                <i class="material-icons">file_download</i>
-                            </div>
+<!-- 主布局 -->
+<main class="main-layout">
+    <!-- 左侧栏：信息助手 + 指令集锦 -->
+    <aside class="col-side">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="material-icons">folder_open</i>信息助手</h3>
+                <div class="action-btn-circle" onclick="openExportModal()" title="导出Word">
+                    <i class="material-icons">file_download</i>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="prompt-grid" id="topicList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="material-icons">auto_fix_high</i>指令集锦</h3>
+                <div class="expandable-input-group" id="promptInputGroup">
+                    <div class="expandable-input-wrapper">
+                        <input type="text" id="promptInput" placeholder="新指令...">
+                    </div>
+                    <div class="action-btn-circle" onclick="handlePromptAction()">
+                        <i class="material-icons" id="promptIcon">add</i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="prompt-grid" id="promptGrid"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 中间栏：待办工作 -->
+    <section class="col-center">
+        <!-- 待办工作 -->
+        <div class="card" id="todoCard">
+            <div class="card-header">
+                <h3 class="card-title"><i class="material-icons">fact_check</i>待办工作</h3>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="expandable-input-group" id="todoInputGroup">
+                        <div class="expandable-input-wrapper">
+                            <input type="text" id="todoInput" placeholder="新待办...">
+                        </div>
+                        <div class="action-btn-circle" onclick="handleTodoAction()">
+                            <i class="material-icons" id="todoIcon">add</i>
                         </div>
                     </div>
-                    <div class="prompt-grid" id="topicList" style="max-height: 165px;"></div>
-                </div>
-            </div>
-
-            <div class="card fixed-height">
-                <div class="card-content">
-                    <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">auto_awesome</i>指令集锦</h2>
-                        <div class="expandable-input-group" id="promptInputGroup">
-                            <div class="expandable-input-wrapper">
-                                <input type="text" id="promptInput" placeholder="新指令...">
-                            </div>
-                            <div class="action-btn-circle" onclick="handlePromptAction()">
-                                <i class="material-icons" id="promptIcon">add</i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="prompt-grid" id="promptGrid" style="max-height: 130px; overflow-y: auto;"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col s12 m6 equal-height-col" id="todoCol">
-            <div class="card" id="todoCard" style="height: 415px; max-height: 415px; box-sizing: border-box;">
-                <div class="card-content">
-                    <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">playlist_add_check</i>待办工作</h2>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div class="expandable-input-group" id="todoInputGroup">
-                                <div class="expandable-input-wrapper">
-                                    <input type="text" id="todoInput" placeholder="新待办...">
-                                </div>
-                                <div class="action-btn-circle" onclick="handleTodoAction()">
-                                    <i class="material-icons" id="todoIcon">add</i>
-                                </div>
-                            </div>
-                            <div class="action-btn-circle" onclick="toggleTodoExpand()" title="查看已办" style="background: var(--gh-lvl-2);">
-                                <i class="material-icons" id="todoExpandIcon">chevron_right</i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="list-container" id="todoContainer" style="max-height: 340px;"></div>
-                </div>
-            </div>
-            <div class="card" id="doneCard" style="height: 415px; max-height: 415px; box-sizing: border-box; display: none;">
-                <div class="card-content">
-                    <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">check_circle</i>已办工作</h2>
-                        <div class="action-btn-circle" onclick="toggleTodoExpand()" title="返回待办" style="background: var(--gh-lvl-2);">
-                            <i class="material-icons" id="todoExpandIconBack">chevron_left</i>
-                        </div>
-                    </div>
-                    <div class="list-container" id="doneContainer" style="max-height: 340px;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 督办提醒模块 -->
-    <div class="row">
-        <div class="col s12">
-            <div class="card">
-                <div class="card-content">
-                    <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">assignment</i>督办提醒</h2>
-                    </div>
-
-                    <!-- 标签页 -->
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-                        <button class="supervision-tab-btn active" id="tab-btn-items" onclick="showSupervisionTab('items')">督办清单</button>
-                        <button class="supervision-tab-btn" id="tab-btn-depts" onclick="showSupervisionTab('depts')">科室映射</button>
-                        <button class="supervision-tab-btn" id="tab-btn-logs" onclick="showSupervisionTab('logs')">发送日志</button>
-                        <div style="flex: 1;"></div>
-                        <button class="btn green darken-1 btn-small" onclick="openSupervisionDeptModal()" style="height: 32px; line-height: 32px; padding: 0 12px;">
-                            <i class="material-icons left" style="font-size: 16px;">add</i>添加科室
-                        </button>
-                        <div class="expandable-input-group" style="display: inline-flex;">
-                            <div class="action-btn-circle" onclick="openSupervisionModal()" title="添加事项">
-                                <i class="material-icons">add</i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 督办清单 -->
-                    <div id="supervision-items">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>编号</th>
-                                    <th>事项名称</th>
-                                    <th>承办科室</th>
-                                    <th>截止日期</th>
-                                    <th>提醒状态</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="supervisionList"></tbody>
-                        </table>
-                    </div>
-
-                    <!-- 科室映射 -->
-                    <div id="supervision-depts" style="display: none;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>科室名称</th>
-                                    <th>微信名称</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="supervisionDeptList"></tbody>
-                        </table>
-                    </div>
-
-                    <!-- 发送日志 -->
-                    <div id="supervision-logs" style="display: none;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>发送时间</th>
-                                    <th>事项编号</th>
-                                    <th>事项名称</th>
-                                    <th>科室</th>
-                                    <th>截止日期</th>
-                                </tr>
-                            </thead>
-                            <tbody id="supervisionLogList"></tbody>
-                        </table>
+                    <div class="action-btn-circle" onclick="toggleTodoExpand()" title="查看已办">
+                        <i class="material-icons" id="todoExpandIcon">chevron_right</i>
                     </div>
                 </div>
             </div>
+            <div class="card-body">
+                <div class="list-container" id="todoContainer"></div>
+            </div>
         </div>
-    </div>
 
-    <div class="row">
-        <div class="col s12">
-            <div class="card">
-                <div class="card-content">
-                    <div class="card-header-flex">
-                        <h2 class="title-text"><i class="material-icons left-icon">travel_explore</i>各省新闻</h2>
-                        <div class="expandable-input-group" id="fetchInputGroup">
-                            <div class="action-btn-circle" onclick="startFetch()" id="fetchBtn" title="刷新情报">
-                                <i class="material-icons">refresh</i>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display: flex; margin-bottom: 20px;" id="provinceTabs"></div>
-                    <div id="newsTableWrapper">
-                        <div style="text-align: center; padding: 40px 0; color: var(--text-sub);">
-                            <i class="material-icons" style="font-size: 48px;">map</i>
-                            <p>点击上方省份标签调取实时报文</p>
-                    </div>
+        <!-- 已办工作 -->
+        <div class="card" id="doneCard" style="display: none;">
+            <div class="card-header">
+                <h3 class="card-title"><i class="material-icons">check_circle</i>已办工作</h3>
+                <div class="action-btn-circle" onclick="toggleTodoExpand()" title="返回待办">
+                    <i class="material-icons">chevron_left</i>
                 </div>
             </div>
+            <div class="card-body">
+                <div class="list-container" id="doneContainer"></div>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <!-- 重点工作模块 -->
-    <div class="row">
-        <div class="col s12">
-            <div class="card">
-                <div class="card-content">
-                    <div class="card-header-flex" id="taskCardHeader">
-                        <h2 class="title-text"><i class="material-icons left-icon">assignment</i><span id="taskTitleText">重点工作</span></h2>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div class="expandable-input-group" id="taskInputGroup">
-                                <div class="action-btn-circle" onclick="openTaskModal()">
-                                    <i class="material-icons">add</i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="keyTaskSection">
-                        <div class="key-task-header-row">
-                            <div class="key-task-col key-task-index-header">序号</div>
-                            <div class="key-task-col key-task-name-header">工作任务</div>
-                            <div class="key-task-col key-task-nodes-header">节点任务</div>
-                            <div class="key-task-col key-task-progress-header">进展</div>
-                            <div class="key-task-col key-task-tags-header">标签</div>
-                            <div class="key-task-col key-task-action-header">操作</div>
-                        </div>
-                        <div id="keyTaskList" class="key-task-list"></div>
-                    </div>
+    <!-- 右侧栏：督办提醒 -->
+    <aside class="col-right">
+        <div class="card">
+            <div class="card-header" style="flex-wrap: wrap; gap: 8px;">
+                <h3 class="card-title"><i class="material-icons">notification_important</i>督办提醒</h3>
+                <div class="supervision-tabs" style="padding: 0;">
+                    <button class="supervision-tab-btn active" id="tab-btn-items" onclick="showSupervisionTab('items')">督办清单</button>
+                    <button class="supervision-tab-btn" id="tab-btn-depts" onclick="showSupervisionTab('depts')">科室映射</button>
+                    <button class="supervision-tab-btn" id="tab-btn-logs" onclick="showSupervisionTab('logs')">发送日志</button>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 编辑指令弹窗 -->
-    <div id="promptModal" class="modal">
-        <div class="modal-content">
-            <h4>编辑指令</h4>
-            <div class="input-field">
-                <input id="promptModalName" type="text" placeholder="指令名称">
-            </div>
-            <div class="input-field">
-                <textarea id="promptModalContent" class="materialize-textarea" placeholder="指令内容" style="min-height: 300px;"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="savePromptEdit()">保存</a>
-        </div>
-    </div>
-
-    <!-- 导出Word弹窗 -->
-    <div id="exportModal" class="modal">
-        <div class="modal-content">
-            <h4>导出Word文档</h4>
-            <div class="input-field">
-                <input id="exportIssue" type="text" placeholder="期号（如：第12期）">
-            </div>
-            <div class="input-field">
-                <input id="exportDeadline" type="text" placeholder="报送截止时间（如：3月26日（周三））">
-            </div>
-            <div class="input-field">
-                <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 10px;">选择要点：</p>
-                <div id="exportTopicList" style="max-height: 200px; overflow-y: auto;"></div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="exportWord()">导出</a>
-        </div>
-    </div>
-
-    <!-- 添加要点弹窗 -->
-    <div id="addTopicModal" class="modal">
-        <div class="modal-content">
-            <h4>添加到要点</h4>
-            <div class="input-field">
-                <input id="topicTitle" type="text" placeholder="要点标题（如：道路运输从业人员从业年龄调整衔接工作）">
-            </div>
-            <div class="input-field">
-                <input id="topicDepartment" type="text" placeholder="报送科室（如：事务中心）">
-            </div>
-            <div class="input-field">
-                <input id="topicDescription" type="text" placeholder="备注说明（可选）">
-            </div>
-            <input type="hidden" id="topicNewsId">
-        </div>
-        <div class="modal-footer">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitAddTopic()">添加</a>
-        </div>
-    </div>
-
-    <!-- 编辑待办弹窗 -->
-    <div id="editTodoModal" class="modal">
-        <div class="modal-content">
-            <h4>编辑待办</h4>
-            <div class="input-field">
-                <input id="editTodoContent" type="text" placeholder="待办内容">
-            </div>
-            <input type="hidden" id="editTodoId">
-        </div>
-        <div class="modal-footer">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitEditTodo()">保存</a>
-        </div>
-    </div>
-
-    <!-- 重点工作弹窗 -->
-    <div id="keyTaskModal" class="modal" style="width: 95%; max-width: 1200px;">
-        <div class="modal-content" style="padding: 25px;">
-            <h4 id="keyTaskModalTitle" style="margin-bottom: 20px; font-size: 1.3rem; font-weight: 600;">添加重点工作</h4>
-
-            <div class="row" style="margin-bottom: 15px;">
-                <div class="col s12 m8">
-                    <div class="input-field" style="margin: 0;">
-                        <input id="taskName" type="text" placeholder="输入工作名称" style="border-bottom: 1px solid var(--border);">
-                    </div>
-                </div>
-                <div class="col s12 m4">
-                    <div class="input-field" style="margin: 0;">
-                        <input id="taskSortOrder" type="number" placeholder="排序序号" value="0" style="border-bottom: 1px solid var(--border);">
-                        <span style="font-size: 0.7rem; color: var(--text-light);">数字越小越靠前</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 任务节点 -->
-            <div style="margin-bottom: 15px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                    <label style="font-size: 0.85rem; color: var(--text-sub);">任务节点</label>
-                    <button type="button" class="btn-floating btn-small waves-effect waves-light green" onclick="addTaskNode()" style="height: 28px; width: 28px; line-height: 28px;">
-                        <i class="material-icons" style="font-size: 18px;">add</i>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-action" onclick="openSupervisionDeptModal()" style="font-size: 12px; padding: 4px 8px;">
+                        <i class="material-icons" style="font-size: 14px;">add</i>科室
                     </button>
                 </div>
-                <div id="taskNodesContainer" style="border: 1px solid var(--border-light); border-radius: 8px; padding: 10px; background: var(--bg-body);"></div>
             </div>
+            <div class="card-body" style="padding: 0;">
 
-            <!-- 标签选择 -->
-            <div style="margin-bottom: 15px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                    <label style="font-size: 0.85rem; color: var(--text-sub);">标签</label>
-                    <button type="button" class="btn-floating btn-small waves-effect waves-light blue" onclick="openTagModal()" style="height: 28px; width: 28px; line-height: 28px;">
-                        <i class="material-icons" style="font-size: 18px;">add</i>
-                    </button>
+                <!-- 督办清单 -->
+                <div id="supervision-items">
+                    <!-- 顶部输入行 -->
+                    <div class="supervision-header-row">
+                        <div class="input-cell">
+                            <input type="text" id="supervisionTaskNameInput" placeholder="事项名称...">
+                        </div>
+                        <div class="input-cell">
+                            <input type="text" id="supervisionDeptNameInput" placeholder="承办科室...">
+                        </div>
+                        <div class="input-cell">
+                            <input type="date" id="supervisionDueDateInput">
+                        </div>
+                        <div class="btn-add-wrapper">
+                            <button class="btn-add" onclick="SupervisionModule.addFromInput()">新增</button>
+                        </div>
+                    </div>
+                    <!-- 列表 -->
+                    <div id="supervisionList" class="supervision-list"></div>
                 </div>
-                <div id="taskTagsContainer" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-body); min-height: 40px;"></div>
-            </div>
 
-            <input type="hidden" id="taskId">
+                <!-- 科室映射 -->
+                <div id="supervision-depts" style="display: none; padding: 0 20px 20px;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>科室名称</th>
+                                <th>微信名称</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supervisionDeptList"></tbody>
+                    </table>
+                </div>
+
+                <!-- 发送日志 -->
+                <div id="supervision-logs" style="display: none; padding: 0 20px 20px;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>发送时间</th>
+                                <th>事项名称</th>
+                                <th>科室</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supervisionLogList"></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-        <div class="modal-footer" style="padding: 0 25px 20px;">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn" style="background: var(--gh-lvl-3); color: #fff;" onclick="saveKeyTask()">保存</a>
+    </aside>
+
+    <!-- 宽幅区域：各省新闻 + 重点工作 -->
+    <div class="wide-area">
+        <!-- 各省新闻 -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="material-icons">rss_feed</i>各省动态情报</h3>
+                <div class="action-btn-circle" onclick="startFetch()" id="fetchBtn" title="刷新情报">
+                    <i class="material-icons">refresh</i>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="province-tabs" id="provinceTabs"></div>
+                <div id="newsTableWrapper">
+                    <div class="empty-state">
+                        <i class="material-icons">map</i>
+                        <p>点击上方省份标签调取实时报文</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 重点工作 -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="material-icons">analytics</i><span id="taskTitleText">重点工作追踪</span></h3>
+                <div class="action-btn-circle" onclick="openTaskModal()" title="添加重点工作">
+                    <i class="material-icons">add</i>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="keyTaskSection">
+                    <div class="key-task-header-row">
+                        <div class="key-task-index-header">序号</div>
+                        <div class="key-task-name-header">工作任务</div>
+                        <div class="key-task-nodes-header">最新节点</div>
+                        <div class="key-task-tags-header">标签</div>
+                        <div class="key-task-action-header"></div>
+                    </div>
+                    <div id="keyTaskList"></div>
+                </div>
+            </div>
         </div>
     </div>
+</main>
 
-    <!-- 标签管理弹窗 -->
-    <div id="tagModal" class="modal" style="width: 35%; max-width: 350px;">
-        <div class="modal-content" style="padding: 25px;">
-            <h4 style="margin-bottom: 15px; font-size: 1.1rem; font-weight: 600;">管理标签</h4>
-            <div id="tagListContainer" style="margin-bottom: 15px; max-height: 200px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; padding: 10px;"></div>
-            <div style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
-                <input id="newTagName" type="text" placeholder="新标签名称" style="flex: 1; margin: 0; border: none;">
-                <input id="newTagColor" type="color" value="#3f51b5" style="width: 32px; height: 32px; padding: 0; border: none; cursor: pointer;">
-                <a class="btn green darken-1" style="padding: 0 15px; height: 32px; line-height: 32px;" onclick="addTaskTag()">添加</a>
-            </div>
+<!-- ========== 弹窗 ========== -->
+
+<!-- 编辑指令弹窗 -->
+<div id="promptModal" class="modal">
+    <div class="modal-content">
+        <h4>编辑指令</h4>
+        <div class="input-field">
+            <input id="promptModalName" type="text" placeholder="指令名称">
         </div>
-        <div class="modal-footer" style="padding: 0 25px 15px;">
-            <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat">关闭</a>
+        <div class="input-field">
+            <textarea id="promptModalContent" class="materialize-textarea" placeholder="指令内容" style="min-height: 200px;"></textarea>
         </div>
     </div>
-
-    <!-- 督办提醒 - 添加事项弹窗 -->
-    <div id="supervisionAssignModal" class="modal" style="width: 50%; max-width: 500px;">
-        <div class="modal-content" style="padding: 25px;">
-            <h4 id="supervisionAssignTitle" style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 600;">添加督办事项</h4>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="supervisionTaskName" type="text" placeholder="事项名称">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="supervisionDeptName" type="text" placeholder="承办科室（如：综合科）">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="supervisionDueDate" type="date" placeholder="截止日期">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="supervisionRemark" type="text" placeholder="备注（可选）">
-            </div>
-            <input type="hidden" id="supervisionAssignId">
-        </div>
-        <div class="modal-footer" style="padding: 0 25px 15px;">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveSupervisionAssign()">保存</a>
-        </div>
-    </div>
-
-    <!-- 督办提醒 - 添加科室弹窗 -->
-    <div id="supervisionDeptModal" class="modal" style="width: 40%; max-width: 400px;">
-        <div class="modal-content" style="padding: 25px;">
-            <h4 id="supervisionDeptTitle" style="margin-bottom: 20px; font-size: 1.2rem; font-weight: 600;">添加科室</h4>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="supervisionDeptNameInput" type="text" placeholder="科室名称（如：综合科）">
-            </div>
-            <div class="input-field" style="margin-bottom: 15px;">
-                <input id="supervisionDeptWechat" type="text" placeholder="微信名称（如：张三）">
-            </div>
-            <input type="hidden" id="supervisionDeptId">
-        </div>
-        <div class="modal-footer" style="padding: 0 25px 15px;">
-            <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
-            <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveSupervisionDept()">保存</a>
-        </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="savePromptEdit()">保存</a>
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+<!-- 导出Word弹窗 -->
+<div id="exportModal" class="modal">
+    <div class="modal-content">
+        <h4>导出Word文档</h4>
+        <div class="input-field">
+            <input id="exportIssue" type="text" placeholder="期号（如：第12期）">
+        </div>
+        <div class="input-field">
+            <input id="exportDeadline" type="text" placeholder="报送截止时间（如：3月26日（周三））">
+        </div>
+        <div class="input-field">
+            <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 10px;">选择要点：</p>
+            <div id="exportTopicList" style="max-height: 150px; overflow-y: auto;"></div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="exportWord()">导出</a>
+    </div>
+</div>
+
+<!-- 添加要点弹窗 -->
+<div id="addTopicModal" class="modal">
+    <div class="modal-content">
+        <h4>添加到要点</h4>
+        <div class="input-field">
+            <input id="topicTitle" type="text" placeholder="要点标题">
+        </div>
+        <div class="input-field">
+            <input id="topicDepartment" type="text" placeholder="报送科室（如：事务中心）">
+        </div>
+        <div class="input-field">
+            <input id="topicDescription" type="text" placeholder="备注说明（可选）">
+        </div>
+        <input type="hidden" id="topicNewsId">
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitAddTopic()">添加</a>
+    </div>
+</div>
+
+<!-- 编辑待办弹窗 -->
+<div id="editTodoModal" class="modal">
+    <div class="modal-content">
+        <h4>编辑待办</h4>
+        <div class="input-field">
+            <input id="editTodoContent" type="text" placeholder="待办内容">
+        </div>
+        <input type="hidden" id="editTodoId">
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="submitEditTodo()">保存</a>
+    </div>
+</div>
+
+<!-- 重点工作弹窗 -->
+<div id="keyTaskModal" class="modal" style="width: 85%; max-width: 1000px;">
+    <div class="modal-content">
+        <h4 id="keyTaskModalTitle">添加重点工作</h4>
+        <div class="row" style="margin-bottom: 12px;">
+            <div class="col s8">
+                <div class="input-field" style="margin: 0;">
+                    <input id="taskName" type="text" placeholder="输入工作名称" style="border-bottom: 1px solid var(--border);">
+                </div>
+            </div>
+            <div class="col s4">
+                <div class="input-field" style="margin: 0;">
+                    <input id="taskSortOrder" type="number" placeholder="排序序号" value="0" style="border-bottom: 1px solid var(--border);">
+                </div>
+            </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <label style="font-size: 0.85rem; color: var(--text-sub);">任务节点</label>
+                <button type="button" class="btn-action" onclick="addTaskNode()" style="padding: 2px 8px;">
+                    <i class="material-icons" style="font-size: 14px;">add</i>添加
+                </button>
+            </div>
+            <div id="taskNodesContainer" style="border: 1px solid var(--border-light); border-radius: 6px; padding: 10px; background: var(--bg-eye);"></div>
+        </div>
+        <div style="margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <label style="font-size: 0.85rem; color: var(--text-sub);">标签</label>
+                <button type="button" class="btn-action" onclick="openTagModal()" style="padding: 2px 8px;">
+                    <i class="material-icons" style="font-size: 14px;">add</i>管理
+                </button>
+            </div>
+            <div id="taskTagsContainer" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border: 1px solid var(--border-light); border-radius: 6px; background: var(--bg-eye); min-height: 40px;"></div>
+        </div>
+        <input type="hidden" id="taskId">
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveKeyTask()">保存</a>
+    </div>
+</div>
+
+<!-- 标签管理弹窗 -->
+<div id="tagModal" class="modal" style="width: 35%; max-width: 350px;">
+    <div class="modal-content">
+        <h4 style="margin-bottom: 12px; font-size: 1rem; font-weight: 600;">管理标签</h4>
+        <div id="tagListContainer" style="margin-bottom: 12px; max-height: 150px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 6px; padding: 10px;"></div>
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+            <input id="newTagName" type="text" placeholder="新标签名称" style="flex: 1; margin: 0; border: none; font-size: 13px;">
+            <input id="newTagColor" type="color" value="#3f51b5" style="width: 28px; height: 28px; padding: 0; border: none; cursor: pointer;">
+            <a class="btn-action" style="padding: 4px 12px;" onclick="addTaskTag()">添加</a>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-green btn-flat">关闭</a>
+    </div>
+</div>
+
+<!-- 督办提醒 - 添加事项弹窗 -->
+<div id="supervisionAssignModal" class="modal" style="width: 45%; max-width: 450px;">
+    <div class="modal-content">
+        <h4 id="supervisionAssignTitle">添加督办事项</h4>
+        <div class="input-field" style="margin-bottom: 12px;">
+            <input id="supervisionTaskName" type="text" placeholder="事项名称">
+        </div>
+        <div class="input-field" style="margin-bottom: 12px;">
+            <input id="supervisionDeptName" type="text" placeholder="承办科室（如：综合科）">
+        </div>
+        <div class="input-field" style="margin-bottom: 12px;">
+            <input id="supervisionDueDate" type="date" placeholder="截止日期">
+        </div>
+        <div class="input-field" style="margin-bottom: 12px;">
+            <input id="supervisionRemark" type="text" placeholder="备注（可选）">
+        </div>
+        <input type="hidden" id="supervisionAssignId">
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveSupervisionAssign()">保存</a>
+    </div>
+</div>
+
+<!-- 督办提醒 - 添加科室弹窗 -->
+<div id="supervisionDeptModal" class="modal" style="width: 35%; max-width: 350px;">
+    <div class="modal-content">
+        <h4 id="supervisionDeptTitle">添加科室</h4>
+        <div class="input-field" style="margin-bottom: 12px;">
+            <input id="supervisionDeptNameInput" type="text" placeholder="科室名称（如：综合科）">
+        </div>
+        <div class="input-field" style="margin-bottom: 12px;">
+            <input id="supervisionDeptWechat" type="text" placeholder="微信名称（如：张三）">
+        </div>
+        <input type="hidden" id="supervisionDeptId">
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-action modal-close waves-effect waves-red btn-flat">取消</a>
+        <a href="#!" class="waves-effect waves-green btn-flat" onclick="saveSupervisionDept()">保存</a>
+    </div>
+</div>
+
+
 <script>
-    // ========== 需要Jinja2渲染的变量（全局） ==========
+    // 日期显示
+    function updateDate() {
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('dateDisplay').innerText = now.toLocaleDateString('zh-CN', options);
+    }
+    updateDate();
+
+    // 省份数据
     window.provinceNews = {{ province_news | tojson }};
     window.provinces = Object.keys(window.provinceNews);
 
@@ -412,6 +405,33 @@
         }).join('');
     }
 </script>
-<script src="/static/index.js"></script>
+
+<!-- 工具类 -->
+<script src="/static/js/utils/constants.js"></script>
+<script src="/static/js/utils/fetch.js"></script>
+<script src="/static/js/utils/toast.js"></script>
+<script src="/static/js/utils/modal.js"></script>
+<script src="/static/js/utils/storage.js"></script>
+<script src="/static/js/utils/dom.js"></script>
+
+<!-- API 层 -->
+<script src="/static/js/api/news.js"></script>
+<script src="/static/js/api/topics.js"></script>
+<script src="/static/js/api/todos.js"></script>
+<script src="/static/js/api/prompts.js"></script>
+<script src="/static/js/api/keyTasks.js"></script>
+<script src="/static/js/api/supervision.js"></script>
+
+<!-- 模块层 -->
+<script src="/static/js/modules/news.js"></script>
+<script src="/static/js/modules/topics.js"></script>
+<script src="/static/js/modules/todos.js"></script>
+<script src="/static/js/modules/prompts.js"></script>
+<script src="/static/js/modules/keyTasks.js"></script>
+<script src="/static/js/modules/supervision.js"></script>
+<script src="/static/js/modules/export.js"></script>
+
+<!-- 主入口 -->
+<script src="/static/js/main.js"></script>
 </body>
 </html>

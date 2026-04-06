@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>53°Lab | 动态督办看板</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-eye: #fdf6e3;
+            --primary: #8b4513;
+            --border: #e6dfcf;
+            --text-main: #2c2c2c;
+            --text-sub: #666159;
+            --danger: #d32f2f;
+            --success: #2e7d32;
+        }
+
+        body { 
+            background-color: var(--bg-eye); 
+            font-family: "Noto Serif SC", serif; 
+            margin: 0; 
+            padding: 50px; /* 全局两侧留白 */
+            color: var(--text-main); 
+        }
+
+        .card {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        /* 统一列宽定义 */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 200px 180px 220px; /* 最后一列与按钮宽度对齐 */
+            align-items: center;
+            gap: 30px; /* 增加列间距，提升高级感 */
+            padding: 0 40px; /* 区块左右内留白 */
+        }
+
+        /* 1. 动态伸缩输入区 */
+        .header-input-row {
+            background: #fcfaf5;
+            border-bottom: 2px solid var(--primary);
+            padding: 30px 0;
+        }
+
+        /* 输入框容器：使用 flexbox 实现平滑伸缩 */
+        .input-cell {
+            display: flex;
+            width: 100%;
+        }
+
+        .header-input-row input {
+            flex-grow: 0; /* 默认不拉伸 */
+            width: 140px; /* 初始固定宽度 */
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px 15px;
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            /* 关键动画：宽度与阴影平滑过渡 */
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+
+        /* 事项名称初始宽度稍微大一点 */
+        #taskName { width: 220px; }
+
+        /* 获得焦点时：伸展至该列最大宽度 */
+        .header-input-row input:focus {
+            flex-grow: 1; /* 撑满 grid 单元格 */
+            width: 100%;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(139, 69, 19, 0.1);
+        }
+
+        /* 2. 矩形新增按钮 */
+        .btn-add-wrapper {
+            justify-self: end;
+            width: 100%;
+        }
+
+        .btn-add {
+            width: 100%;
+            height: 46px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 5px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-add:hover { background: #5d2e0d; transform: translateY(-1px); }
+
+        /* 3. 列表项 */
+        .item {
+            padding: 20px 0;
+            border-bottom: 1px solid #f2eee4;
+            transition: background 0.3s;
+        }
+        .item:hover { background: #fafafa; }
+
+        .name-text { font-weight: 700; font-size: 16px; color: var(--primary); }
+        .dept-text { color: var(--text-sub); font-size: 14px; }
+        .date-text { font-family: monospace; font-weight: 700; color: #a67c52; font-size: 16px; }
+
+        /* 4. 操作按钮组 */
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: #ccc;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+        .action-btn:hover { color: var(--text-main); background: #eee; }
+        .btn-timer.active { color: var(--danger) !important; }
+
+        /* 5. 快速反馈动画 */
+        @keyframes flash-fade {
+            0% { background: #fff9c4; }
+            100% { background: transparent; }
+        }
+        .flash { animation: flash-fade 0.5s ease-out; }
+
+        /* 编辑模式微调 */
+        .edit-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--primary);
+            background: #fffdf5;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header-input-row grid-layout">
+        <div class="input-cell">
+            <input type="text" id="taskName" placeholder="事项名称...">
+        </div>
+        <div class="input-cell">
+            <input type="text" id="deptName" placeholder="承办科室...">
+        </div>
+        <div class="input-cell">
+            <input type="date" id="dueDate">
+        </div>
+        <div class="btn-add-wrapper">
+            <button class="btn-add" onclick="addItem()">新增</button>
+        </div>
+    </div>
+
+    <div id="supervisionList"></div>
+</div>
+
+<script>
+    let tasks = [
+        { id: 1, name: "2024年度交通枢纽数字化改造方案报审", dept: "基建管理处", date: "2024-04-10", isTimer: true, isEditing: false },
+        { id: 2, name: "全省运输数据半年度汇总统计", dept: "运输处", date: "2024-04-18", isTimer: false, isEditing: false }
+    ];
+
+    function render() {
+        const list = document.getElementById('supervisionList');
+        tasks.sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        list.innerHTML = '';
+        tasks.forEach(task => {
+            const row = document.createElement('div');
+            row.className = `item grid-layout ${task.isNew ? 'flash' : ''}`;
+            
+            if (task.isEditing) {
+                row.innerHTML = `
+                    <input type="text" class="edit-input" id="ed-n-${task.id}" value="${task.name}">
+                    <input type="text" class="edit-input" id="ed-d-${task.id}" value="${task.dept}">
+                    <input type="date" class="edit-input" id="ed-t-${task.id}" value="${task.date}">
+                    <div class="actions">
+                        <button class="action-btn" onclick="saveEdit(${task.id})" style="color:var(--success)"><i class="material-icons">done</i></button>
+                        <button class="action-btn" onclick="toggleEdit(${task.id})"><i class="material-icons">close</i></button>
+                    </div>
+                `;
+            } else {
+                row.innerHTML = `
+                    <div class="name-text" title="${task.name}">${task.name}</div>
+                    <div class="dept-text">${task.dept}</div>
+                    <div class="date-text">${task.date}</div>
+                    <div class="actions">
+                        <button class="action-btn btn-timer ${task.isTimer ? 'active' : ''}" onclick="toggleTimer(${task.id})">
+                            <i class="material-icons">${task.isTimer ? 'notifications_active' : 'notifications_none'}</i>
+                        </button>
+                        <button class="action-btn" onclick="toggleEdit(${task.id})"><i class="material-icons">edit</i></button>
+                        <button class="action-btn" onclick="alert('督办指令已发出')"><i class="material-icons">send</i></button>
+                        <button class="action-btn" onclick="deleteItem(${task.id})"><i class="material-icons">delete_outline</i></button>
+                    </div>
+                `;
+            }
+            list.appendChild(row);
+            task.isNew = false;
+        });
+    }
+
+    function addItem() {
+        const n = document.getElementById('taskName'), d = document.getElementById('deptName'), t = document.getElementById('dueDate');
+        if (!n.value || !t.value) return;
+        tasks.push({ id: Date.now(), name: n.value, dept: d.value || "未指定", date: t.value, isTimer: false, isNew: true, isEditing: false });
+        n.value = ''; d.value = ''; t.value = '';
+        render();
+    }
+
+    function toggleEdit(id) {
+        const t = tasks.find(x => x.id === id);
+        if (t) { t.isEditing = !t.isEditing; render(); }
+    }
+
+    function saveEdit(id) {
+        const t = tasks.find(x => x.id === id);
+        if (t) {
+            t.name = document.getElementById(`ed-n-${id}`).value;
+            t.dept = document.getElementById(`ed-d-${id}`).value;
+            t.date = document.getElementById(`ed-t-${id}`).value;
+            t.isEditing = false;
+            render();
+        }
+    }
+
+    function toggleTimer(id) {
+        const t = tasks.find(x => x.id === id);
+        if (t) { t.isTimer = !t.isTimer; render(); }
+    }
+
+    function deleteItem(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        render();
+    }
+
+    window.onload = render;
+</script>
+</body>
+</html>

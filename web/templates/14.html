@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>53°Lab | 重点工作全周期管理终端</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-eye: #fdf6e3;
+            --card-bg: #f5f0e1;
+            --item-bg: #ffffff;
+            --primary: #8b4513;
+            --border: #e6dfcf;
+            --text-main: #2c2c2c;
+            --text-sub: #666159;
+            --accent: #d4a373;
+            --spacing: 24px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background-color: var(--bg-eye);
+            font-family: "Noto Serif SC", serif;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1650px;
+            margin: 0 auto;
+            padding: var(--spacing);
+        }
+
+        /* 顶部导航 */
+        .header {
+            height: 60px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing);
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1.2px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.4);
+            border-bottom: 1.2px solid var(--border);
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* 列表项交互结构 */
+        .work-item {
+            background: var(--item-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin: 12px 15px;
+            transition: box-shadow 0.3s ease;
+        }
+        .work-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        /* --- 核心：收起时的横向布局 --- */
+        .work-header {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: grid;
+            /* 定义列宽：名称(40%) | 最新进展(35%) | 科室(15%) | 按钮(10%) */
+            grid-template-columns: 40% 35% 15% 10%;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .work-name { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        
+        .latest-progress {
+            font-size: 14px;
+            color: var(--text-sub);
+            border-left: 2px solid var(--border);
+            padding-left: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dept-tag {
+            text-align: center;
+            background: #f0ebe0;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            width: fit-content;
+        }
+
+        .toggle-btn { text-align: right; color: var(--primary); }
+
+        /* --- 动画优化：使用 Grid 技巧解决卡顿 --- */
+        .work-content-wrapper {
+            display: grid;
+            grid-template-rows: 0fr; /* 关键：初始行高为 0 */
+            transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .work-item.active .work-content-wrapper {
+            grid-template-rows: 1fr; /* 展开为 1份剩余空间 */
+        }
+
+        .work-content-inner {
+            overflow: hidden; /* 必须包裹一层用于隐藏内容 */
+            background: #fffcf8;
+        }
+
+        .detail-box {
+            padding: 25px;
+            border-top: 1px solid var(--border);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: 0.3s;
+        }
+
+        .work-item.active .detail-box {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.1s;
+        }
+
+        /* --- 双轴布局 --- */
+        .dual-timeline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .axis { position: relative; padding-left: 40px; }
+        .axis::before {
+            content: '';
+            position: absolute;
+            left: 15px; top: 5px; bottom: 5px;
+            width: 2px; background: var(--border);
+        }
+
+        .node { position: relative; margin-bottom: 20px; min-height: 50px; }
+        .month-label {
+            position: absolute; left: -40px;
+            width: 30px; height: 30px;
+            background: #fff; border: 2px solid var(--border);
+            border-radius: 50%; font-size: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; z-index: 2;
+        }
+
+        .node.active .month-label { border-color: var(--primary); color: var(--primary); }
+
+        .node-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .progress-card { border-left: 4px solid var(--accent); }
+        .progress-card.done { border-left-color: #2e7d32; background: #f1f8e9; }
+
+        .arrow-icon { transition: 0.3s; }
+        .work-item.active .arrow-icon { transform: rotate(180deg); }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div style="font-weight: 700; font-size: 20px; color: var(--primary);">53°Lab 数字化协同终端</div>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">2024年度重点工作动态追踪</div>
+
+        <div class="work-item" id="task-1">
+            <div class="work-header" onclick="toggleTask('task-1')">
+                <div class="work-name">01. 智慧路网监控平台软硬件一体化建设推进</div>
+                <div class="latest-progress">最新进展：首批200台服务器已运抵仓库，正在进行入库抽检。</div>
+                <div class="dept-tag">基建管理处</div>
+                <div class="toggle-btn"><i class="material-icons arrow-icon">expand_more</i></div>
+            </div>
+
+            <div class="work-content-wrapper">
+                <div class="work-content-inner">
+                    <div class="detail-box">
+                        <div class="dual-timeline">
+                            <div>
+                                <div class="timeline-title"><i class="material-icons" style="font-size:18px;">event</i> 全年计划节点</div>
+                                <div class="axis">
+                                    <div class="node active"><div class="month-label">1月</div><div class="node-card">完成项目初步设计方案及专家评审</div></div>
+                                    <div class="node active"><div class="month-label">2月</div><div class="node-card">挂网招标并确定中标候选人</div></div>
+                                    <div class="node active"><div class="month-label">3月</div><div class="node-card">软硬件设备采购合同签订及进场</div></div>
+                                    <div class="node"><div class="month-label">4月</div><div class="node-card">系统集成、各路段数据接口联调</div></div>
+                                    <div style="font-size:12px; color:var(--text-sub); text-align:center;">5-12月计划已略...</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="timeline-title"><i class="material-icons" style="font-size:18px;">check_circle</i> 截至本月实绩</div>
+                                <div class="axis">
+                                    <div class="node"><div class="month-label">1月</div><div class="node-card progress-card done"><b>实绩：</b>1月15日方案通过审批，出具会议纪要。</div></div>
+                                    <div class="node"><div class="month-label">2月</div><div class="node-card progress-card done"><b>实绩：</b>2月28日公示结束，确定A公司承建。</div></div>
+                                    <div class="node"><div class="month-label">3月</div><div class="node-card progress-card"><b>进展：</b>已完成合同面签，服务器抽检中。</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="work-item" id="task-2">
+            <div class="work-header" onclick="toggleTask('task-2')">
+                <div class="work-name">02. 农村客运“货运邮”融合发展试点项目验收</div>
+                <div class="latest-progress">最新进展：已选定3个示范县，正在汇总先期运营数据。</div>
+                <div class="dept-tag">运输管理处</div>
+                <div class="toggle-btn"><i class="material-icons arrow-icon">expand_more</i></div>
+            </div>
+
+            <div class="work-content-wrapper">
+                <div class="work-content-inner">
+                    <div class="detail-box">
+                        <div class="dual-timeline">
+                            <div>
+                                <div class="timeline-title">全年计划节点</div>
+                                <div class="axis">
+                                    <div class="node active"><div class="month-label">1月</div><div class="node-card">制定试点选点方案</div></div>
+                                    <div class="node active"><div class="month-label">2月</div><div class="node-card">启动示范线路运营测试</div></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="timeline-title">截至本月实绩</div>
+                                <div class="axis">
+                                    <div class="node"><div class="month-label">1月</div><div class="node-card progress-card done"><b>实绩：</b>已下发选点指导意见。</div></div>
+                                    <div class="node"><div class="month-label">2月</div><div class="node-card progress-card"><b>进展：</b>3个试点县已挂牌运营。</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleTask(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('active');
+    }
+</script>
+
+</body>
+</html>
